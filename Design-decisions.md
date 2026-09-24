@@ -19043,3 +19043,68 @@ mutation:
 
 The lines check first counted the sub-line's children. It passed a mutation that wrapped
 the chips, because the chips live in one scroller, so it now counts bands of painted ink.
+
+## One card head on Metadata and Settings
+
+**The head.** The owner, shown three heading styles on two screens — Metadata's bold title,
+Settings' mono label, and a number on some Settings cards but not others: *"equalise. metadata
+and settings cards shall be similar."* Asked which, they chose the mono label, numbered by
+position when a section has two or more cards. `CardHead` in prefRow.jsx is the one head.
+`PrefGroup` draws it, and so does every Metadata card: Duplicate works, the speaker remap, the
+three Sources cards, and Colours, Tags and Stickers.
+
+**The number is counted, not typed.** `useCardNumbers` (cardNumbers.js) runs in SectionRail
+and writes "1 · ", "2 · " into each head's empty `.card-num`, in document order. It leaves
+them empty when the section has one card. The typed `index` it replaces had already drifted:
+Accessibility read "4 ·" on a screen of three other groups and "5 ·" on another, and six groups
+had no number. A card that renders only after a fetch renumbers the rest, because the count is
+taken from the screen. The number is text rather than a CSS counter, because generated content
+is not in `innerText`: a counter would put a number on screen that copying the heading, or a
+journey reading it, would not see. Rejected: a React context handing out indices. Mount order
+is not screen order once cards arrive after fetches, and it would be a second source of truth
+beside the DOM.
+
+**One paper.** A Settings group is now `hand-card pref-group`, so the material texture, glass
+and contrast rules reach it as they reach a Metadata card. The two screens' cards had been
+different paper, and no rule said so. Metadata cards take `pref-group` for the same padding and
+fill. Two knock-ons had to be fixed:
+- `.pref-group + .pref-group`'s top margin was meant for a single column, and in a grid it
+  dropped every second-column card by one gap, so it no longer applies inside a grid.
+- The credits card kept a divider and 36px of top space from when it hung under the keys card.
+
+## People's role is a dropdown, and a desktop record's chips print in full
+
+**Filters.** *"use similar ways. defects will be filtered via chips, type will be via
+dropdown."* Works already had a type dropdown and Characters a work dropdown, each followed by
+defect chips. People had role chips on a desk and a dropdown on a phone: one control in two
+shapes, and a second row of chips that meant something different from the first. It is a
+dropdown at every width, and its "All" became "all roles" to match "all types".
+
+**Chips at full width.** The work chips on a desktop two-line record had kept a 14ch cap,
+meant for rows that share their line, so "Sunset Boulev…" sat beside 900px of empty row. That
+went against the owner's earlier *"utilise the full width"*. The cap lifts on `.record-row-lg`
+from 769px up, and the row scrolls under its fade.
+
+## Media type on every console row, and a type dropdown on each
+
+**The ask.** *"character page needs one more filter: type (book, game, movie, show) same
+character can have multiple type. the icons for all of them shall be there in the list itself.
+on desktop, these glyphs will also have the type name. same for works, and people as well"*,
+and *"simply, desktop has space, that deserves utilisation."*
+
+**One component, three consoles.** `MediaMarks` in MetadataPage.jsx draws one glyph per
+drawing, built from the character row's existing `characterMedia` grouping. A film and a show
+share the clapper and list both words. On a desk the word is painted beside the glyph. On a
+phone the glyph stands alone. The word stays the glyph's accessible name at every width, and
+the painted copy is `aria-hidden` so it is not read twice. Works rows use the same component
+with their own single medium, so the three lists cannot disagree about what a medium looks like.
+
+**The filter matches any work.** `inMedium` keeps a record if any of its works is in the chosen
+medium, so a character in a novel and its film is under both. For People, the client could not
+compute this: `works_in` is capped at six per row on the wire. The server now sends `media`,
+every medium over all the person's works, collected before the cap. The mutation that proves
+it is named in `TestAPersonRowSaysWhichMediaTheirWorksAreIn`. Rejected: lifting the cap, which
+would send hundreds of refs per prolific translator to draw a row that shows six.
+
+**Works gains games.** Its type list stopped at shows, although games are rows of `movies` like
+the other two. A game was reachable only under "all types".

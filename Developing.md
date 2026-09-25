@@ -347,9 +347,9 @@ The shared modules do:
 | `web/frontend/scripts/glossary-build.mjs` | Generates `docs/ui-glossary.html`: entries from `scripts/glossary/catalogue.js` and from the `glossary` declarations beside the components, constants from `src/tokens.js`, theme data captured from `theme.js`'s own `applyTheme`, and the built stylesheet inlined so samples are styled by the rules the app ships. Lives under `web/frontend/` rather than in this directory because it renders the real components through Vite and needs that package's `node_modules`. `--check` verifies it. |
 | `changelog-entry.mjs` | Adds one entry to the newest release's section, in both copies of the file. Exists because three hand-edits in one afternoon damaged `CHANGELOG.md` the same way — an offset computed rather than found (`index('### Fixed') + len('### Fixed\n\n')`, and this file has no blank line after a heading), which lands one character inside the bullet below and produces `-- **New entry` while stripping the `-` off the entry underneath. Both notes then vanish from the app's Changelog screen, because `changelog.go` matches `"- "` only. It finds the position instead of computing it, and re-parses the result before writing — refusing if the entry does not come back out as it went in, or if any existing entry changed. `internal/changelog`'s `TestEveryBulletSurvivesTheParse` is the other half, and is what caught the third one. |
 | `iso6393-data.mjs` | Writes `web/frontend/src/iso6393.data.js` (the ISO 639-3 registry, loaded lazily by the language search) and `iso6393.pairs.js` (639-1 → 639-3) from the `iso-639-3` package pinned in `web/frontend`'s devDependencies — the one script here that reads that package's `node_modules`, because the registry is data, not a runtime dependency. `--check` fails when the committed files differ from what the pinned package produces. |
-| `site-links.mjs` | Walks an assembled `_site/` and fails on any local `href` or `src` that does not resolve. |
+| `site-links.mjs` | Walks an assembled `_site/` and fails on any local `href`, `src` or CSS `url()`, in its pages or its stylesheets, that does not resolve inside the site. |
 | `seed-issues.mjs` | Backfills a GitHub issue per roadmap item that predates the automation. |
-| `doc-map-check.mjs` | Checks this document against the tree: every path it names must exist, and every package, script and workflow must be named somewhere in it. |
+| `doc-map-check.mjs` | Checks this document against the tree: every path it names must exist, every package, script and workflow must be named somewhere in it, and the CI table must name every job in `ci.yml`. |
 | `wiki-check.mjs` | Checks `docs/wiki/` before it is published: every internal link resolves, the navigation names only pages that exist, and no page is published without something linking to it. |
 | `dist-inputs.mjs` | Records every path `web/dist` is built from, with its hash, into `web/dist-inputs.json`. Run by `npm run build`, so the record cannot be forgotten. `--check` verifies it. The paths outside `web/frontend/` are derived from the imports that escape it, not listed by hand. |
 | `screenshots/typescale.mjs` | Turns every type dial to 200% and the root font size to 24px, then fails when a screen clips something it did not clip at rest. A DIFFERENCE rather than a threshold: parts of this app clip on purpose, so a check that failed on all clipping would fail on the design. Reuses `capture.mjs`'s screen roster and session helper rather than restating them. `scripts/screenshots/typescale-baseline.json` records what each screen still clips, and may fall but never rise. Run it with `make typescale`. |
@@ -377,7 +377,7 @@ why Amazon's is the letterform alone.
 
 | File | What it does |
 | --- | --- |
-| `workflows/ci.yml` | The push and PR gate. Four jobs: `go`, `race`, `frontend`, `roadmap`. |
+| `workflows/ci.yml` | The push and PR gate. Six jobs: `go`, `race`, `race-nightly`, `journeys`, `frontend`, `roadmap`. |
 | `workflows/roadmap-bugs.yml` | On every issue event, rebuilds the tracker snapshot, re-renders the roadmap, and commits if anything moved. |
 | `workflows/pages.yml` | Builds the demo and assembles the published site around it. |
 | `workflows/wiki.yml` | Copies `docs/wiki/*.md` to this repository's GitHub wiki. The repository is the source; an edit made in the wiki is overwritten by the next run. |
@@ -547,17 +547,19 @@ purpose and watch the test go red before you trust it.
 `-race` needs `CGO_ENABLED=1` and a C compiler, which the rest of the build deliberately
 does without (`CGO_ENABLED=0`, pure-Go SQLite) — so on a machine with no gcc it is a
 thing you read in a CI log rather than run. Plain `go test ./...` is the local bar; if you
-are changing anything that writes concurrently, push and read the race job before you call
-it done.
+are changing anything that writes concurrently, open a pull request and read its race job
+before you call it done.
 
 **It runs in two halves, and the reason is worth knowing before you move it back.** The
-whole suite under `-race` takes **29 minutes**, because pure-Go SQLite means the detector
-instruments the entire database engine rather than only this repo's code —
-`internal/httpapi` alone is 143 seconds unraced and about 29 minutes raced. So the five
-locking tests (`conflict_pool_test.go`, `write_lock_test.go`) run raced on **every push**,
-which is the coverage those files were written for and costs a couple of minutes, and the
-full sweep runs **nightly at 03:00 UTC**. If you add a test that races, name it in the
-`race` job's filter or it will not be raced until the following morning.
+whole suite under `-race` took **29 minutes** at 1.7.4 and no longer finishes in an hour,
+because pure-Go SQLite means the detector instruments the entire database engine rather
+than only this repo's code. Measured on 2026-09-01, `internal/httpapi` alone did not finish
+in 55 minutes raced, and the nightly run on 2.2.9 stopped at its 60-minute timeout. So the
+five locking tests (`conflict_pool_test.go`, `write_lock_test.go`) run raced on **every
+push to `main` and every pull request**, which is the coverage those files were written for
+and costs a couple of minutes, and the full sweep runs **nightly at 03:00 UTC**, one job per
+package (`race-nightly`). If you add a test that races, name it in the `race` job's filter
+or it will not be raced until the following morning.
 
 That job asserts each named test actually ran. A `-run` filter that matches nothing still
 exits 0, and `ok (0 tests)` reads exactly like `ok` — a false green that has already cost
@@ -736,17 +738,19 @@ Five failures that are self-inflicted rather than real, in the order they catch 
 
 ## Maintainer: CI
 
-`.github/workflows/ci.yml` runs on push and pull request, plus a 03:00 UTC schedule, in
-four jobs:
+`.github/workflows/ci.yml` runs on pushes to `main` and on pull requests, plus a 03:00 UTC
+schedule, in six jobs:
 
 | Job | What it runs |
 | --- | --- |
 | `go` | `go vet`, the full Go suite — which includes the check that `web/dist` is not stale — and a smoke test that boots the server and health-checks it. |
-| `race` | The five locking tests under `-race` on every push, and the whole suite on the nightly schedule. Asserts each named test actually ran. |
-| `frontend` | `npm test`, `npm run build`, and `git diff --exit-code -- web/dist web/dist-inputs.json`. |
+| `race` | The five locking tests under `-race`, on every push and pull request. Asserts each named test actually ran. |
+| `race-nightly` | The whole suite under `-race`, on the schedule only, one job per package so a race or a timeout in one does not hide another. |
+| `journeys` | `npm run journeys` in the runner's Google Chrome, with its sandbox on. A failing journey uploads what the reader saw and what the server said. |
+| `frontend` | `npm test`, `npm run lint:rules`, `npm run build`, `git diff --exit-code -- web/dist web/dist-inputs.json`, `npm run glossary:check` and `iso6393-data.mjs --check`. It checks out the whole history, which the citation guard in `lint:rules` reads. |
 | `roadmap` | `roadmap-data.mjs --check`, `doc-map-check.mjs` and `wiki-check.mjs`. (The glossary check moved into the `frontend` job, which is where a fresh `web/dist` and `node_modules` exist.) |
 
-The other four workflows are described in [`.github/`](#github) above.
+The other five workflows are described in [`.github/`](#github) above.
 
 ## Maintainer: the roadmap pipeline
 

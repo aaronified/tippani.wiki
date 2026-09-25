@@ -19214,3 +19214,52 @@ route answers 409 while it is 1. Rejected: a check in the Profile card only, bec
 not a guard. *The widget key travels only in a header.* `?key=` was accepted but never
 documented. The request log prints the full URI, so a dashboard polling it would have written the
 key to the log on every poll. The query form is gone, and the widget test asserts it is refused.
+
+**Two more gaps closed before 3.0.0, at the owner's choice.** Asked whether to tag with the
+admin-data gaps planned or to build them first, the owner chose to build them. *A deleted
+account is opaque in the admin's bin.* The snapshot has to live in the deleting admin's bin,
+because a row in its owner's own would cascade away with them. That placement is custody, not
+access. So `GET /trash/{id}` answers an `account` entry with its name and count and no
+contents, and the Bin draws no chevron for it. Hiding it only in the client was rejected: the
+route would still have served the quotes to anyone who asked. *A password somebody else chose
+is temporary.* Migration 0078 adds `must_change_password`. It is set when an admin makes an
+account and by `tippani user passwd`, and by `user add` for every account after the first (the
+first is the operator's own). It is cleared when the reader changes their password. While it is
+set, `requireAuth` answers 403 to everything except `GET /auth/me`, `POST /auth/password`,
+`POST /auth/logout`, and the reader's own fonts (`GET /fonts` and `GET /fonts/{id}/file`, which
+the app loads before any screen), keyed on the matched route pattern rather than a path prefix.
+`mustChangePassword` fails closed on a read error. The app shows only "Choose your own
+password" in the sign-in frame. Choosing the given password again is refused, since it would
+leave the admin holding a working password. *Restore and reset begin with a downloaded backup.*
+The obvious build was to press "Back up" first. It fails for restore-from-server: the server
+keeps one archive, so the fresh backup would replace the archive the restore was about to read,
+and the restore would put back exactly what was there. So `POST /admin/backup/safety` seals a
+copy the same way a backup is sealed (`sealBackup`, now shared with `handleBackupCreate`),
+streams it, and deletes it. The server records the download only when `io.Copy` has sent the
+whole file, and only for that admin. `/admin/restore`, `/admin/restore/upload` and
+`/admin/reset` answer 428 without a record from the last 30 minutes. The record lives in
+memory, so a restart fails closed. The onboarding restore is exempt, because an empty server
+has nothing to lose. In the app, one `SafetyBackupStep` heads both the restore dialog and the
+factory reset. Its password box is named for the copy ("Your password, to seal the copy"), so
+it cannot be confused with the restore's own.
+
+**The phone's section index cards are `.hand-card`s, inset by `--card-pad` on all four sides.**
+They had copied `.hand-card`'s gradient and border but not the class. The material tile and
+the dither live in the class's `::before` and `::after`, so these cards stayed flat in every
+material set, and the owner saw the difference beside the quote cards. Their content also sat
+6px from the side border while the row's height left about 18px above and below. The first
+fix padded the sides and bottom and left the top to the row's height, which matched by
+coincidence (15px against 18). All four sides are the token now, and the row inside a card is
+44px, the touch floor, with no padding of its own. Measured at 390: 19px on every side of every
+card (18 plus the border).
+
+*A third rating pass corrected three things.* Matching the four sides had been done by cutting
+Settings' sides to the top's number — the owner's first sentence was that the sides were too
+thin, so that answered the second by undoing the first. `--card-pad` took the sides' old width
+instead, 24 on a desk and 20 on a phone on both screens, and the top grew to meet it. A card
+ending on a slider was still 7px heavier at the bottom: the range input was inline and carried
+the line's descender space; it is a block now. And the index row's pull-up became padding with
+an equal negative margin, so a section name that wraps taller than the chevron disc grows the
+row downward instead of reaching 6px past the inset. The inset journey had measured a bordered
+row's whole box as painted, which is why it passed over the slider card; a border now counts
+only the edge it draws, and the journey checks the right edge where nothing scrolls sideways.

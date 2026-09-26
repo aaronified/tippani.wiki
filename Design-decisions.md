@@ -2675,7 +2675,7 @@ The third answer is the one worth naming, because it is the one nobody reaches f
 
 **Instead of.** Going straight to embeddings.
 
-<sub>planned — [search precision](https://aaronified.github.io/tippani/roadmap.html#search-precision) — `docs/roadmap.html`</sub>
+<sub>not being built — dropped from the roadmap, with the section it sat in, by `e84414bc` — `docs/roadmap.html`</sub>
 
 ### Semantic search and `sqlite-vec` deferred indefinitely, as a decision
 
@@ -4589,7 +4589,7 @@ Copy keeps its words because copying is not sharing: it goes nowhere, it needs s
 
 **Decided.** The roadmap's [anthologies](https://aaronified.github.io/tippani/roadmap.html#anthologies) section: a named, ordered list of quotes drawn from anywhere in the library, carrying prose of its own — an introduction, and commentary between the entries. Exported as one Markdown file, and via [interop](https://aaronified.github.io/tippani/roadmap.html#interop) as EPUB.
 
-**Why.** Everything in Tippani today points inward: you file a passage, you find it again, you get asked about it. An anthology is what you make *from* the collection — a sequence you arranged, on a theme you chose, with the connective tissue that explains why these twelve passages belong next to each other. It is explicitly not a tag with a nicer hat: the two things a tag cannot do are hold an order and hold your writing, and those are the whole point. Letterboxd's lists are the closest proven form; the nearest thing in the annotation world is Zotero's extract-annotations-into-a-note, which is the most-used feature it has. It also reuses what exists — the bulk-select bar on three screens for composing, and the themed-deck [review loop](https://aaronified.github.io/tippani/roadmap.html#review-loop). Mine, and it is the one planned feature I would call load-bearing for what the app is *for*.
+**Why.** Everything in Tippani today points inward: you file a passage, you find it again, you get asked about it. An anthology is what you make *from* the collection — a sequence you arranged, on a theme you chose, with the connective tissue that explains why these twelve passages belong next to each other. It is explicitly not a tag with a nicer hat: the two things a tag cannot do are hold an order and hold your writing, and those are the whole point. Letterboxd's lists are the closest proven form; the nearest thing in the annotation world is Zotero's extract-annotations-into-a-note, which is the most-used feature it has. It also reuses what exists — the bulk-select bar on three screens for composing, and the themed-deck review loop, which shipped in 1.15.0. Mine, and it is the one planned feature I would call load-bearing for what the app is *for*.
 
 <sub>`docs/roadmap.html`</sub>
 
@@ -6547,7 +6547,9 @@ So the folder holds nothing. It is a rendering of a filter — open it and you a
 
 Embedded wins on the thing this app is actually for. The promise is stated in three places and is load-bearing — "zero background jobs", "nothing external is required to run", and §193's "Tippani never contacts the network on its own", whose own justification is that it is the honest reading of self-hosted. A changelog that is blank on a LAN-only NAS, behind a firewall, or after the update check has spent the hour's 60 unauthenticated GitHub requests is blank in exactly the situation the product optimises for. And a changelog is a fact about the binary you are RUNNING, not about the internet: the embedded copy answers that exactly, forever, offline. Notes for a version you have not installed are a different question, and the card already answers it with a link — which stays.
 
-**The copy is the cost, and the drift test is the price paid for it.** `//go:embed` cannot reach outside its package and there is no Go package at the repo root, so the canonical file cannot be embedded from `internal/changelog`. Two copies of anything is a drift surface and this repo already lost that fight once with `web/dist`. So the alarm shipped in the same commit as the copy: a test reads `../../CHANGELOG.md` and fails with the fix in its message, `make changelog` does the copy, and the release checklist gained a step.
+**The copy was the cost, and at 3.0.2 it is gone.** `//go:embed` cannot reach outside its package, and there was no Go package at the repo root, so `internal/changelog` kept a byte-identical copy beside itself, with a drift test, `make changelog` and a release-checklist step to hold the two together. The owner, at 3.0.2: *"why are there two changelogs? there should be only one"*. The root is a package now (`changelog.go`, package `tippani`), it embeds `CHANGELOG.md`, and `internal/changelog` reads it from there. The copy, the drift test, the make target, the checklist step and the entry script's second write are gone. `.dockerignore` excludes root Markdown, so `CHANGELOG.md` is named as its one exception, because the image build compiles the root package.
+
+*Where it was wrong:* "there is no Go package at the repo root" was stated as a constraint, when it was a choice that one file could reverse.
 
 **Parsed in Go, rendered in React.** The structure — where a release starts, which section a bullet is in, and crucially which continuation paragraphs belong to which bullet — is done server-side, because a naive line-splitter flattens or drops those paragraphs and the failure is silent. The inline spans are done client-side in thirty lines, because there is no markdown dependency in this frontend and no `dangerouslySetInnerHTML` anywhere in it, and adding either for a dialog opened twice a month is a poor trade. Anything the renderer does not know is shown verbatim: for a changelog that is honest, you just see the asterisks.
 
@@ -7065,7 +7067,7 @@ stderr: the access line goes through the standard logger.
 
 ### The container healthcheck is the binary probing its own loopback port
 
-**Decided.** `HEALTHCHECK … CMD ["/tippani", "healthcheck"]`, in exec form, because the runtime image is `gcr.io/distroless/static-debian12:nonroot` and there is no shell and no `curl` to invoke. Rather than add either — which would mean giving up distroless and its attack surface — the binary carries a subcommand that probes its own loopback port and exits with the right status. It adapts automatically when native TLS is on. I approved paying for the subcommand to keep the base image, and I would make that trade again: a healthcheck is a few lines of Go and a shell in the image is permanent.
+**Decided.** `HEALTHCHECK … CMD ["/tippani", "healthcheck"]`, in exec form, because the runtime image is `gcr.io/distroless/static-debian13:nonroot` and there is no shell and no `curl` to invoke. Rather than add either — which would mean giving up distroless and its attack surface — the binary carries a subcommand that probes its own loopback port and exits with the right status. It adapts automatically when native TLS is on. I approved paying for the subcommand to keep the base image, and I would make that trade again: a healthcheck is a few lines of Go and a shell in the image is permanent.
 
 **Instead of.** A debian-slim runtime with `curl`, or dropping the healthcheck.
 
@@ -9206,8 +9208,8 @@ package."*
   size, so each job would take every twelfth test and half of both packages would go
   unraced, with every per-name check green. A second package that needs splitting gets a
   job of its own.
-- **Every shard checks every test it was dealt, by name,** as the per-push job checks its
-  five. A `-run` pattern that matches nothing exits 0, which is the false green that cost
+- **Every shard checks every test it was dealt, by name,** as the per-push job checks each of its
+  names. A `-run` pattern that matches nothing exits 0, which is the false green that cost
   v1.7.4.
 - **Instead of.** Raising the package's timeout alone: one job well over an hour, which is
   a job nobody reads. Sampling the sweep: it stops being a sweep. Sharding by package, the
@@ -9215,14 +9217,19 @@ package."*
 - **Whose call.** The session's own. It had reported this timeout to the owner as "a budget
   decision for you", and then took the decision under the owner's "work on the fixes for
   v3.0.1". The owner may reverse it.
-- **Not yet measured on a runner under `-race`.** Without `-race` (the container that built
-  it has no C compiler), 1,360 tests split 227/227/227/227/226/226 and every shard passed on
-  its final run. On the first pass shard 6 reported two failures. That log was not kept
-  (5ae0f6c8), so the two are unnamed. Shard 6 was then run again, unraced, at 1,371 tests
-  (its share is 228), with `-count=3` and the log kept: 684 of 684 passed, in 414 seconds.
-  So a first-night failure in shard 6 is more likely a race than that flake, though three
-  clean runs do not rule the flake out. `workflow_dispatch` runs the sweep by hand, so the
-  first measurement need not wait for 03:00.
+- **Measured on a runner under `-race`, 26 September**, by the sweep dispatched at 3.0.1's
+  push (run 36224498389, at 02273f53, the code v3.0.1 shipped). Every shard passed, in
+  43m01s, 34m47s, 34m50s, 45m25s, 44m04s and 29m40s. The longest leaves about fifteen
+  minutes of its hour, so a seventh shard is the next step if the package keeps growing.
+  Every per-package job passed as well.
+- **The first unraced pass had two failures in shard 6, unnamed** because that log was not
+  kept (5ae0f6c8). A later rerun of "shard 6" cleared nothing about them: at 1,371 tests the
+  round-robin had moved, so only 80 of its tests were among the 226 in the shard that failed. So exactly
+  those 226, the list 5ae0f6c8 dealt, were run again at 3.0.2's tree, unraced, with
+  `-count=3`: all 226 still exist, and 678 of 678 passed, in 276 seconds. The two failures
+  have not come back in three runs of every test that could have produced them, and the
+  raced sweep passed too. A flake is still possible, and a first failure there would be
+  worth reading as one before reading it as a race.
 
 <sub>3.0.1 — `.github/workflows/ci.yml` · `docs/wiki/Developing.md`</sub>
 

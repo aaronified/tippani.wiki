@@ -346,15 +346,16 @@ The shared modules do:
 | `roadmap-data.mjs` | Renders `docs/data/*.json` into the marked regions of `docs/roadmap.html`. Backs up first, and refuses to write a page that fails verification. |
 | `roadmap-tracker.mjs` | Reads the issue tracker through `gh` into `docs/data/tracker.json`, so the renderer needs no network. `--audit` writes nothing and fails if the page and the tracker disagree. |
 | `web/frontend/scripts/glossary-build.mjs` | Generates `docs/ui-glossary.html`: entries from `scripts/glossary/catalogue.js` and from the `glossary` declarations beside the components, constants from `src/tokens.js`, theme data captured from `theme.js`'s own `applyTheme`, and the built stylesheet inlined so samples are styled by the rules the app ships. Lives under `web/frontend/` rather than in this directory because it renders the real components through Vite and needs that package's `node_modules`. `--check` verifies it. |
-| `changelog-entry.mjs` | Adds one entry to the newest release's section, in both copies of the file. Exists because three hand-edits in one afternoon damaged `CHANGELOG.md` the same way — an offset computed rather than found (`index('### Fixed') + len('### Fixed\n\n')`, and this file has no blank line after a heading), which lands one character inside the bullet below and produces `-- **New entry` while stripping the `-` off the entry underneath. Both notes then vanish from the app's Changelog screen, because `changelog.go` matches `"- "` only. It finds the position instead of computing it, and re-parses the result before writing — refusing if the entry does not come back out as it went in, or if any existing entry changed. `internal/changelog`'s `TestEveryBulletSurvivesTheParse` is the other half, and is what caught the third one. |
+| `changelog-entry.mjs` | Adds one entry to the newest release's section of `CHANGELOG.md`. Exists because three hand-edits in one afternoon damaged `CHANGELOG.md` the same way — an offset computed rather than found (`index('### Fixed') + len('### Fixed\n\n')`, and this file has no blank line after a heading), which lands one character inside the bullet below and produces `-- **New entry` while stripping the `-` off the entry underneath. Both notes then vanish from the app's Changelog screen, because `changelog.go` matches `"- "` only. It finds the position instead of computing it, and re-parses the result before writing — refusing if the entry does not come back out as it went in, or if any existing entry changed. `internal/changelog`'s `TestEveryBulletSurvivesTheParse` is the other half, and is what caught the third one. |
 | `iso6393-data.mjs` | Writes `web/frontend/src/iso6393.data.js` (the ISO 639-3 registry, loaded lazily by the language search) and `iso6393.pairs.js` (639-1 → 639-3) from the `iso-639-3` package pinned in `web/frontend`'s devDependencies — the one script here that reads that package's `node_modules`, because the registry is data, not a runtime dependency. `--check` fails when the committed files differ from what the pinned package produces. |
 | `site-links.mjs` | Walks an assembled `_site/` and fails on any local `href` or `src` in its pages' markup, or CSS `url()` in its pages or its stylesheets, that does not resolve inside the site. CI's `roadmap` job also runs it on `scripts/testdata/site-links/`: one site that must pass, and two that must each fail with exit 1 naming their broken link, one per place a `url()` is read (a page's `<style>`, a stylesheet). |
 | `seed-issues.mjs` | Backfills a GitHub issue per roadmap item that predates the automation. |
 | `doc-map-check.mjs` | Checks this document against the tree: every path it names must exist, every package, script and workflow must be named somewhere in it, and the CI table must have a row for every job in `ci.yml` and no other. |
 | `claude-kit-setup.sh` | Puts claude-kit back in a fresh cloud container, for the environment's setup script: the marketplace and the plugin, the digest's three off-thresholds in user settings, the kit's commit guard and the exclude line for visual-verify's working screenshots, and `npm ci` for the two packages the test and capture skills drive. Bash because it is a run of shell commands — the `claude` CLI, git, npm — with one inline Python edit for the JSON. Ends with the kit's own audit, `kit_guard.py --tracked`, so a kit file tracked in the clone counts as a failed step. Needs `aaronified/claude-kit` picked when the session that builds the environment's cache starts, since later sessions start from that snapshot and skip the script. A session whose guard does not run can run it itself, after an `add_repo` of the kit if the plugin cache has no copy of the guard, to add the hook and the exclude line to its own clone — every cloud session is a fresh VM, so that covers only it. CLAUDE.md's claude-kit section says how a session checks both. Idempotent. Always exits 0, because a setup script that exits non-zero stops the session from starting; a step that failed, or that it could not verify, is printed as it happens and counted on the last line. It writes the kit's hook where there is none and rewrites one that is exactly the kit's; any other pre-commit hook is left alone and reported on every run with the line to add, because whether a hook runs the guard cannot be read from its text. |
 | `claude-kit-setup-check.sh` | Runs `claude-kit-setup.sh` in a sandbox — its own `HOME`, a real `git init`, the installed kit's own `kit_guard.py`, stubs only for `claude` and `npm` that log their arguments — through the cases its history broke on, asserts the last line of each run, drives the written hook through real `git commit`s (a kit file refused, an ordinary one let through), and exits 1 if any case fails. By hand after changing the setup script; not in CI, which cannot fetch the private kit the guard comes from. |
+| `sandbox-probe.sh` | The journeys job's check that Chrome starts with its sandbox on, and on which one: it tries the namespace sandbox, then the setuid helper, and fails the job when the first start finds no sandbox and the helper does not start Chrome either. A first start that fails for another reason is a warning, and the journeys decide. `test/pure/sandbox-probe.test.js` runs it against a stub Chrome, one case per outcome. |
 | `wiki-check.mjs` | Checks `docs/wiki/` before it is published: every internal link resolves, the navigation names only pages that exist, and no page is published without something linking to it. |
-| `wiki-publish.mjs` | Writes `docs/wiki/` out for the wiki, which `wiki.yml` runs in place of a copy. On the wiki a page link written with its .md extension is served as raw text and a `../` path into the repository is a 404, so a page link loses the extension, a file the Pages site publishes goes to the site, and any other repository path goes to github.com at the ref being published. |
+| `wiki-publish.mjs` | Writes `docs/wiki/` out for the wiki, which `wiki.yml` runs in place of a copy. On the wiki a page link written with its .md extension is served as raw text and a `../` path into the repository is a 404, so a page link loses the extension, a link to the landing page, the roadmap or the glossary goes to the Pages site, and any other repository path goes to github.com at the ref being published. |
 | `dist-inputs.mjs` | Records every path `web/dist` is built from, with its hash, into `web/dist-inputs.json`. Run by `npm run build`, so the record cannot be forgotten. `--check` verifies it. The paths outside `web/frontend/` are derived from the imports that escape it, not listed by hand. |
 | `screenshots/typescale.mjs` | Turns every type dial to 200% and the root font size to 24px, then fails when a screen clips something it did not clip at rest. A DIFFERENCE rather than a threshold: parts of this app clip on purpose, so a check that failed on all clipping would fail on the design. Reuses `capture.mjs`'s screen roster and session helper rather than restating them. `scripts/screenshots/typescale-baseline.json` records what each screen still clips, and may fall but never rise. Run it with `make typescale`. |
 | `screenshots/frame-scroll.mjs` | Measures the work detail in Firefox. At 1440×900 and 1440×520 it fails if the locked page clips, if a column cannot scroll, or if a column with room below it wears no edge fade. Across eight widths from 1179 down to 780 it also fails if the **title's lines do not all start in the same place** — a float cutting into a name leaves it complete, unclipped and in two pieces, which every other guard in the repo passes. It exists because **jsdom has no layout** — `scrollHeight` there is a constant 0 — so the whole vitest suite is blind to a screen whose height chain is broken, and one shipped. The short window is part of the check: the fixture's books carry three quotes, which fit whatever the frame does, so at one size a broken stream and a working one report the same number. The stylesheet half of the same guard is `test/rules/screen-scroll-chain.test.js`. Run it with `make frame-scroll`. |
@@ -384,7 +385,7 @@ why Amazon's is the letterform alone.
 | `workflows/ci.yml` | The push and PR gate. What each of its jobs runs is under [Maintainer: CI](#maintainer-ci). |
 | `workflows/roadmap-bugs.yml` | On every issue event, rebuilds the tracker snapshot, re-renders the roadmap, and commits if anything moved, then dispatches `pages.yml` when the page itself moved, because its own push starts no workflow. |
 | `workflows/pages.yml` | Builds the demo and assembles the published site around it. |
-| `workflows/wiki.yml` | Copies `docs/wiki/*.md` to this repository's GitHub wiki. The repository is the source; an edit made in the wiki is overwritten by the next run. |
+| `workflows/wiki.yml` | Writes `docs/wiki/*.md` to this repository's GitHub wiki through `wiki-publish.mjs`, with links rewritten for the wiki and the text otherwise unchanged. The repository is the source; an edit made in the wiki is overwritten by the next run. |
 | `workflows/release.yml` | Cuts the GitHub Release on a `v*` tag from that version's changelog section. |
 | `workflows/docker-publish.yml` | Builds the multi-arch image and pushes to GHCR. Decides which image tags may move. |
 | `ISSUE_TEMPLATE/` | The two issue forms and the no-blank-issues config that feed the roadmap pipeline. |
@@ -509,7 +510,7 @@ go vet ./...
 cd web/frontend && npm test          # the frontend suite (Vitest)
 npx vitest --root web/frontend run test/dom/icons.test.jsx    # one file
 
-(cd scripts/screenshots && npm ci)   # once: the journeys launch their browser through it
+(cd scripts/screenshots && npm ci)    # once, for npm run journeys: they launch their browser through it
 cd web/frontend && npm run journeys  # the journeys: a real browser against a real server
 ```
 
@@ -563,8 +564,8 @@ alone did not finish in 55 minutes raced, and the nightly on 2.2.9 ended with th
 alone at its 60-minute timeout while every other package passed. So the five locking tests
 (`conflict_pool_test.go`, `write_lock_test.go`), and three from `health_test.go` that hold
 the pool full, run raced on **every push to `main` and every pull request**, which is the
-coverage those files were written for. The job took 45 seconds on a runner at 3.0.0, before
-the three joined it. The full sweep runs **nightly at 03:00 UTC**, or by hand: one job per package
+coverage those files were written for. The job takes about two minutes on a runner with its
+eight tests (2m01s at 3.0.1). The full sweep runs **nightly at 03:00 UTC**, or by hand: one job per package
 (`race-nightly`), and `internal/httpapi` split six ways by test name
 (`race-nightly-httpapi`). **Sharding by package does not buy that package any time**:
 `-timeout` has always applied to each package's test binary on its own. The six-way split
@@ -856,14 +857,10 @@ Releases are tag-driven. There is no version constant to bump: it is stamped fro
 1. In `CHANGELOG.md`, rename `## [Unreleased]` to `## [X.Y.Z] - YYYY-MM-DD`. Match the
    house style of the entries above it: the user-visible symptom first, then the
    reasoning, then what was rejected.
-2. Copy it into the binary: `cp CHANGELOG.md internal/changelog/CHANGELOG.md`.
-   The app shows the EMBEDDED copy (`//go:embed` cannot reach the repo root), so a
-   release that skips this ships the previous version's notes to everyone who opens
-   Settings → Changelog. `make changelog` does it, and the drift test in
-   `internal/changelog` fails the build if you forget — this step is the reminder,
-   not the guarantee.
-3. Commit as `chore(release): X.Y.Z`.
-4. Tag and push — **the tag by name, never `--tags`**:
+2. Commit as `chore(release): X.Y.Z`. The binary embeds `CHANGELOG.md` itself
+   (`changelog.go` at the root), so what Settings → Changelog shows is this file, and
+   there is no copy to refresh.
+3. Tag and push — **the tag by name, never `--tags`**:
 
    ```bash
    git tag vX.Y.Z
@@ -877,7 +874,7 @@ Releases are tag-driven. There is no version constant to bump: it is stamped fro
    alongside the one I meant. That is not hypothetical: on 2026-08-09 an orphaned
    `v1.3.0` went up beside `v1.7.2`, built more slowly, finished second, and took
    `:latest` with it. Naming the tag pushes exactly one thing.
-5. Watch it land: `gh run list --limit 5`, and check the release page and the GHCR tags.
+4. Watch it land: `gh run list --limit 5`, and check the release page and the GHCR tags.
 
 `release.yml` cuts the GitHub Release using that version's changelog section as the notes,
 and `docker-publish.yml` builds and pushes the GHCR image on the same tag. Both are also

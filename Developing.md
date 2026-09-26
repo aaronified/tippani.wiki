@@ -129,8 +129,9 @@ forty test files — the pattern and the registration point are the useful facts
 listing the siblings only guarantees the list is wrong on the eleventh.
 
 `scripts/doc-map-check.mjs` keeps this honest: it fails CI if a path named here has
-stopped existing, or if a new package, script or workflow has appeared that this section
-never mentions. Run it yourself with `node scripts/doc-map-check.mjs`.
+stopped existing, if a new package, script or workflow has appeared that this document
+never mentions, or if the table under [Maintainer: CI](#maintainer-ci) and `ci.yml`'s jobs
+disagree. Run it yourself with `node scripts/doc-map-check.mjs`.
 
 ### The shape of a request
 
@@ -347,12 +348,13 @@ The shared modules do:
 | `web/frontend/scripts/glossary-build.mjs` | Generates `docs/ui-glossary.html`: entries from `scripts/glossary/catalogue.js` and from the `glossary` declarations beside the components, constants from `src/tokens.js`, theme data captured from `theme.js`'s own `applyTheme`, and the built stylesheet inlined so samples are styled by the rules the app ships. Lives under `web/frontend/` rather than in this directory because it renders the real components through Vite and needs that package's `node_modules`. `--check` verifies it. |
 | `changelog-entry.mjs` | Adds one entry to the newest release's section, in both copies of the file. Exists because three hand-edits in one afternoon damaged `CHANGELOG.md` the same way — an offset computed rather than found (`index('### Fixed') + len('### Fixed\n\n')`, and this file has no blank line after a heading), which lands one character inside the bullet below and produces `-- **New entry` while stripping the `-` off the entry underneath. Both notes then vanish from the app's Changelog screen, because `changelog.go` matches `"- "` only. It finds the position instead of computing it, and re-parses the result before writing — refusing if the entry does not come back out as it went in, or if any existing entry changed. `internal/changelog`'s `TestEveryBulletSurvivesTheParse` is the other half, and is what caught the third one. |
 | `iso6393-data.mjs` | Writes `web/frontend/src/iso6393.data.js` (the ISO 639-3 registry, loaded lazily by the language search) and `iso6393.pairs.js` (639-1 → 639-3) from the `iso-639-3` package pinned in `web/frontend`'s devDependencies — the one script here that reads that package's `node_modules`, because the registry is data, not a runtime dependency. `--check` fails when the committed files differ from what the pinned package produces. |
-| `site-links.mjs` | Walks an assembled `_site/` and fails on any local `href`, `src` or CSS `url()`, in its pages or its stylesheets, that does not resolve inside the site. |
+| `site-links.mjs` | Walks an assembled `_site/` and fails on any local `href` or `src` in its pages' markup, or CSS `url()` in its pages or its stylesheets, that does not resolve inside the site. CI's `roadmap` job also runs it on `scripts/testdata/site-links/`: one site that must pass, and two that must each fail with exit 1 naming their broken link, one per place a `url()` is read (a page's `<style>`, a stylesheet). |
 | `seed-issues.mjs` | Backfills a GitHub issue per roadmap item that predates the automation. |
-| `doc-map-check.mjs` | Checks this document against the tree: every path it names must exist, every package, script and workflow must be named somewhere in it, and the CI table must name every job in `ci.yml`. |
+| `doc-map-check.mjs` | Checks this document against the tree: every path it names must exist, every package, script and workflow must be named somewhere in it, and the CI table must have a row for every job in `ci.yml` and no other. |
 | `claude-kit-setup.sh` | Puts claude-kit back in a fresh cloud container, for the environment's setup script: the marketplace and the plugin, the digest's three off-thresholds in user settings, the kit's commit guard and the exclude line for visual-verify's working screenshots, and `npm ci` for the two packages the test and capture skills drive. Bash because it is a run of shell commands — the `claude` CLI, git, npm — with one inline Python edit for the JSON. Ends with the kit's own audit, `kit_guard.py --tracked`, so a kit file tracked in the clone counts as a failed step. Needs `aaronified/claude-kit` picked when the session that builds the environment's cache starts, since later sessions start from that snapshot and skip the script. A session whose guard does not run can run it itself, after an `add_repo` of the kit if the plugin cache has no copy of the guard, to add the hook and the exclude line to its own clone — every cloud session is a fresh VM, so that covers only it. CLAUDE.md's claude-kit section says how a session checks both. Idempotent. Always exits 0, because a setup script that exits non-zero stops the session from starting; a step that failed, or that it could not verify, is printed as it happens and counted on the last line. It writes the kit's hook where there is none and rewrites one that is exactly the kit's; any other pre-commit hook is left alone and reported on every run with the line to add, because whether a hook runs the guard cannot be read from its text. |
 | `claude-kit-setup-check.sh` | Runs `claude-kit-setup.sh` in a sandbox — its own `HOME`, a real `git init`, the installed kit's own `kit_guard.py`, stubs only for `claude` and `npm` that log their arguments — through the cases its history broke on, asserts the last line of each run, drives the written hook through real `git commit`s (a kit file refused, an ordinary one let through), and exits 1 if any case fails. By hand after changing the setup script; not in CI, which cannot fetch the private kit the guard comes from. |
 | `wiki-check.mjs` | Checks `docs/wiki/` before it is published: every internal link resolves, the navigation names only pages that exist, and no page is published without something linking to it. |
+| `wiki-publish.mjs` | Writes `docs/wiki/` out for the wiki, which `wiki.yml` runs in place of a copy. On the wiki a page link written with its .md extension is served as raw text and a `../` path into the repository is a 404, so a page link loses the extension, a file the Pages site publishes goes to the site, and any other repository path goes to github.com at the ref being published. |
 | `dist-inputs.mjs` | Records every path `web/dist` is built from, with its hash, into `web/dist-inputs.json`. Run by `npm run build`, so the record cannot be forgotten. `--check` verifies it. The paths outside `web/frontend/` are derived from the imports that escape it, not listed by hand. |
 | `screenshots/typescale.mjs` | Turns every type dial to 200% and the root font size to 24px, then fails when a screen clips something it did not clip at rest. A DIFFERENCE rather than a threshold: parts of this app clip on purpose, so a check that failed on all clipping would fail on the design. Reuses `capture.mjs`'s screen roster and session helper rather than restating them. `scripts/screenshots/typescale-baseline.json` records what each screen still clips, and may fall but never rise. Run it with `make typescale`. |
 | `screenshots/frame-scroll.mjs` | Measures the work detail in Firefox. At 1440×900 and 1440×520 it fails if the locked page clips, if a column cannot scroll, or if a column with room below it wears no edge fade. Across eight widths from 1179 down to 780 it also fails if the **title's lines do not all start in the same place** — a float cutting into a name leaves it complete, unclipped and in two pieces, which every other guard in the repo passes. It exists because **jsdom has no layout** — `scrollHeight` there is a constant 0 — so the whole vitest suite is blind to a screen whose height chain is broken, and one shipped. The short window is part of the check: the fixture's books carry three quotes, which fit whatever the frame does, so at one size a broken stream and a working one report the same number. The stylesheet half of the same guard is `test/rules/screen-scroll-chain.test.js`. Run it with `make frame-scroll`. |
@@ -379,8 +381,8 @@ why Amazon's is the letterform alone.
 
 | File | What it does |
 | --- | --- |
-| `workflows/ci.yml` | The push and PR gate. Six jobs: `go`, `race`, `race-nightly`, `journeys`, `frontend`, `roadmap`. |
-| `workflows/roadmap-bugs.yml` | On every issue event, rebuilds the tracker snapshot, re-renders the roadmap, and commits if anything moved. |
+| `workflows/ci.yml` | The push and PR gate. What each of its jobs runs is under [Maintainer: CI](#maintainer-ci). |
+| `workflows/roadmap-bugs.yml` | On every issue event, rebuilds the tracker snapshot, re-renders the roadmap, and commits if anything moved, then dispatches `pages.yml` when the page itself moved, because its own push starts no workflow. |
 | `workflows/pages.yml` | Builds the demo and assembles the published site around it. |
 | `workflows/wiki.yml` | Copies `docs/wiki/*.md` to this repository's GitHub wiki. The repository is the source; an edit made in the wiki is overwritten by the next run. |
 | `workflows/release.yml` | Cuts the GitHub Release on a `v*` tag from that version's changelog section. |
@@ -500,13 +502,14 @@ entry → `routes.test.js` will fail if the nav lists disagree.
 
 ```bash
 go test ./...               # everything, Go side — the local bar
-go test -race ./...         # the nightly sweep; needs a C toolchain
+go test -race -timeout 0 ./...   # what the nightly sweeps; over an hour, needs a C toolchain
 go test ./internal/store/ -run TestConcurrent -count=5    # one thing, repeatedly
 go vet ./...
 
 cd web/frontend && npm test          # the frontend suite (Vitest)
 npx vitest --root web/frontend run test/dom/icons.test.jsx    # one file
 
+(cd scripts/screenshots && npm ci)   # once: the journeys launch their browser through it
 cd web/frontend && npm run journeys  # the journeys: a real browser against a real server
 ```
 
@@ -555,13 +558,19 @@ before you call it done.
 **It runs in two halves, and the reason is worth knowing before you move it back.** The
 whole suite under `-race` took **29 minutes** at 1.7.4 and no longer finishes in an hour,
 because pure-Go SQLite means the detector instruments the entire database engine rather
-than only this repo's code. Measured on 2026-09-01, `internal/httpapi` alone did not finish
-in 55 minutes raced, and the nightly run on 2.2.9 stopped at its 60-minute timeout. So the
-five locking tests (`conflict_pool_test.go`, `write_lock_test.go`) run raced on **every
-push to `main` and every pull request**, which is the coverage those files were written for
-and costs a couple of minutes, and the full sweep runs **nightly at 03:00 UTC**, one job per
-package (`race-nightly`). If you add a test that races, name it in the `race` job's filter
-or it will not be raced until the following morning.
+than only this repo's code. On an idle developer machine on 2026-09-01, `internal/httpapi`
+alone did not finish in 55 minutes raced, and the nightly on 2.2.9 ended with that package
+alone at its 60-minute timeout while every other package passed. So the five locking tests
+(`conflict_pool_test.go`, `write_lock_test.go`), and three from `health_test.go` that hold
+the pool full, run raced on **every push to `main` and every pull request**, which is the
+coverage those files were written for. The job took 45 seconds on a runner at 3.0.0, before
+the three joined it. The full sweep runs **nightly at 03:00 UTC**, or by hand: one job per package
+(`race-nightly`), and `internal/httpapi` split six ways by test name
+(`race-nightly-httpapi`). **Sharding by package does not buy that package any time**:
+`-timeout` has always applied to each package's test binary on its own. The six-way split
+is what does, because each shard is its own binary run with its own hour. If you add a test
+that races, name it in the `race` job's filter or it will not be raced until the following
+morning.
 
 That job asserts each named test actually ran. A `-run` filter that matches nothing still
 exits 0, and `ok (0 tests)` reads exactly like `ok` — a false green that has already cost
@@ -741,16 +750,17 @@ Five failures that are self-inflicted rather than real, in the order they catch 
 ## Maintainer: CI
 
 `.github/workflows/ci.yml` runs on pushes to `main` and on pull requests, plus a 03:00 UTC
-schedule, in six jobs:
+schedule, and by hand (`workflow_dispatch`: `gh workflow run ci.yml`). Its jobs:
 
 | Job | What it runs |
 | --- | --- |
 | `go` | `go vet`, the full Go suite — which includes the check that `web/dist` is not stale — and a smoke test that boots the server and health-checks it. |
-| `race` | The five locking tests under `-race`, on every push and pull request. Asserts each named test actually ran. |
-| `race-nightly` | The whole suite under `-race`, on the schedule only, one job per package so a race or a timeout in one does not hide another. |
+| `race` | The five locking tests, and three #40 tests that hold the connection pool full, under `-race`, on every push to `main`, every pull request and every run by hand. Asserts each named test actually ran. |
+| `race-nightly` | Every package but `internal/httpapi` under `-race`, on the schedule and on a run by hand, one job per package so a race or a timeout in one does not hide another. |
+| `race-nightly-httpapi` | `internal/httpapi` under `-race`, on the schedule and on a run by hand, split six ways by test name because the package does not fit an hour raced. Each shard lists the tests from the race binary and fails unless every test it was dealt ran. |
 | `journeys` | `npm run journeys` in the runner's Google Chrome, with its sandbox on. A failing journey uploads what the reader saw and what the server said. |
 | `frontend` | `npm test`, `npm run lint:rules`, `npm run build`, `git diff --exit-code -- web/dist web/dist-inputs.json`, `npm run glossary:check` and `iso6393-data.mjs --check`. It checks out the whole history, which the citation guard in `lint:rules` reads. |
-| `roadmap` | `roadmap-data.mjs --check`, `doc-map-check.mjs` and `wiki-check.mjs`. (The glossary check moved into the `frontend` job, which is where a fresh `web/dist` and `node_modules` exist.) |
+| `roadmap` | `roadmap-data.mjs --check`, `doc-map-check.mjs`, `site-links.mjs` on its three fixture sites under `scripts/testdata/site-links/`, and `wiki-check.mjs`. (The glossary check moved into the `frontend` job, which is where a fresh `web/dist` and `node_modules` exist.) |
 
 The other five workflows are described in [`.github/`](#github) above.
 
@@ -934,6 +944,7 @@ gh label create accepted   --color 3E8E5A --description "Accepted; appears on th
 
 `bug`, `enhancement`, `duplicate` and `wontfix` already exist in a new GitHub repository.
 
-Then enable Pages (Settings → Pages → Source: GitHub Actions; `pages.yml` also does this
-itself on first run), and check that Actions has write permission for contents so the
-roadmap workflow can commit.
+Then enable Pages (Settings → Pages → Source: GitHub Actions). `pages.yml` cannot do it for
+you: configure-pages' `enablement` needs a token other than `GITHUB_TOKEN`. `roadmap-bugs.yml`
+asks for the write access it needs in its own `permissions:` block, so the repository's
+default workflow permissions can stay read-only.

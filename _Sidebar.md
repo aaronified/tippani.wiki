@@ -1,19 +1,19 @@
 ### Tippani
 
-**[Home](Home.md)**
+**[Home](Home)**
 
 **The code**
-- [Developing](Developing.md)
-- [Design decisions](Design-decisions.md)
-- [How this was written](How-this-was-written.md)
+- [Developing](Developing)
+- [Design decisions](Design-decisions)
+- [How this was written](How-this-was-written)
 
 **Running it**
-- [Troubleshooting](Troubleshooting.md)
+- [Troubleshooting](Troubleshooting)
 
 **The parts**
-- [Spaced repetition](Spaced-repetition.md)
-- [Bengali style](Bengali-style.md)
-- [Provider marks](Provider-marks.md)
+- [Spaced repetition](Spaced-repetition)
+- [Bengali style](Bengali-style)
+- [Provider marks](Provider-marks)
 
 **Generated — not wiki pages**
 - [Roadmap ↗](https://aaronified.github.io/tippani/roadmap.html)

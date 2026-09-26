@@ -20,15 +20,15 @@ at the page that holds it.
 
 | Page | The one question it answers | Was |
 | --- | --- | --- |
-| **[Developing](Developing.md)** | I want to change the code — where does it go, and how do I know it worked? | `DEVELOPMENT.md` |
-| **[Design decisions](Design-decisions.md)** | Why is it built this way, what was rejected, and what turned out wrong? | `docs/PLAN.md` |
-| **[Troubleshooting](Troubleshooting.md)** | The app logged a `TIP-*` code at me — what now? | `docs/troubleshoot.md` |
-| **[How this was written](How-this-was-written.md)** | How much of this is AI-written, and what is actually checked? | `AI.md` |
-| **[Spaced repetition](Spaced-repetition.md)** | How does the recall deck decide what to show, and when? | `docs/spaced-repetition-difficulty.md` |
-| **[Bengali style](Bengali-style.md)** | Register, terms, loanwords — how the Bengali interface is written | `docs/bengali-style.md` |
-| **[Provider marks](Provider-marks.md)** | The twelve supplier marks: where each came from, under what licence | `docs/PROVIDER-MARKS.md` |
+| **[Developing](Developing)** | I want to change the code — where does it go, and how do I know it worked? | `DEVELOPMENT.md` |
+| **[Design decisions](Design-decisions)** | Why is it built this way, what was rejected, and what turned out wrong? | `docs/PLAN.md` |
+| **[Troubleshooting](Troubleshooting)** | The app logged a `TIP-*` code at me — what now? | `docs/troubleshoot.md` |
+| **[How this was written](How-this-was-written)** | How much of this is AI-written, and what is actually checked? | `AI.md` |
+| **[Spaced repetition](Spaced-repetition)** | How does the recall deck decide what to show, and when? | `docs/spaced-repetition-difficulty.md` |
+| **[Bengali style](Bengali-style)** | Register, terms, loanwords — how the Bengali interface is written | `docs/bengali-style.md` |
+| **[Provider marks](Provider-marks)** | The twelve supplier marks: where each came from, under what licence | `docs/PROVIDER-MARKS.md` |
 
-**[Developing](Developing.md) is the map of the whole repository** — its *Where things
+**[Developing](Developing) is the map of the whole repository** — its *Where things
 live* section names every package, script and workflow, and a check
 (`node scripts/doc-map-check.mjs`) fails the build when the tree and that map disagree.
 

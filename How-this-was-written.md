@@ -41,7 +41,7 @@ Tippani, so it comes first.
   data directory — nothing holds a copy but you.
 
 There is one AI *feature* under consideration, and it is in
-[the roadmap](../roadmap.html) under **Later / maybe** — not built, not started:
+[the roadmap](https://aaronified.github.io/tippani/roadmap.html) under **Later / maybe** — not built, not started:
 opt-in digest summaries against an **OpenAI-compatible endpoint you configure
 with your own key**, off unless you turn it on. If it is ever built it will be
 off by default and will say plainly what leaves the machine. Until then, the
@@ -58,40 +58,129 @@ with me directing the work, deciding what gets built, and reviewing what comes
 back.
 
 The audit trail is the git history itself: nearly every commit carries a
-`Co-Authored-By:` trailer naming the model that worked on it.
+`Co-Authored-By:` trailer naming the model that worked on it. The block below is
+the measurement, stamped with the commit it was counted at and re-counted by the
+kit's `ai_census.py --check`. The breakdown by model, and the commits that carry no
+trailer, follow it under *By model*.
 
-| | |
-| :-- | :-- |
-| Commits in the repository | 627 |
-| Commits with an AI co-author trailer | **619** |
-| Period | 2026-07-02 → 2026-08-19 |
+## Measured as of `7eae4092e1e9a3bb3624c553bef1c5a6be2b1dc7` (2026-09-26)
 
-Models used, by commit count:
+| Figure | Value |
+| --- | --- |
+| Commits, no merges, exclusions applied | 1,551 |
+| AI-assisted commits | 1,539 — 99.2% |
+| Lines added / removed, AI-assisted commits | +820,145 / -335,090 |
+| Lines added / removed, all commits | +829,740 / -343,546 |
+| **Surviving lines from AI-assisted commits** | **482,140 of 486,043 — 99.2%** |
+
+These figures describe the tree at that sha and change with every commit, which is why
+they are stamped: an unstamped percentage cannot be checked against anything, and so is
+not a disclosure.
+
+## Verify these numbers
+
+```bash
+# The marker, matched case-insensitively against the whole commit message. The census
+# applies it as a Python regex; -E below is the closest git has.
+AI='^[ \t]*co-authored-by:.*(claude|anthropic|copilot|chatgpt|openai|gemini|cursor|codex|aider|devin|\[bot\])'
+
+# The exclusions, in the order the census applied them.
+EX=(':(exclude)*.lock' ':(exclude)**/*.lock' ':(exclude)package-lock.json'
+    ':(exclude)**/package-lock.json' ':(exclude)yarn.lock' ':(exclude)**/yarn.lock'
+    ':(exclude)pnpm-lock.yaml' ':(exclude)**/pnpm-lock.yaml' ':(exclude)go.sum'
+    ':(exclude)**/go.sum' ':(exclude)vendor/**' ':(exclude)third_party/**'
+    ':(exclude)node_modules/**' ':(exclude)dist/**' ':(exclude)build/**'
+    ':(exclude)target/**' ':(exclude)*.min.js' ':(exclude)**/*.min.js'
+    ':(exclude)*.min.css' ':(exclude)**/*.min.css' ':(exclude)*.map'
+    ':(exclude)**/*.map' ':(exclude)**/*.generated.*' ':(exclude)**/generated/**'
+    ':(exclude)**/__snapshots__/**')
+
+# 1. Commits, then AI-assisted commits.
+git rev-list --count --no-merges HEAD -- . "${EX[@]}"
+git rev-list --count --no-merges -E -i --grep="$AI" HEAD -- . "${EX[@]}"
+
+# 2. Lines added and removed -- AI-assisted commits, then all commits.
+git log --no-merges -E -i --grep="$AI" --numstat --format='' -- . "${EX[@]}" \
+  | awk '$1 ~ /^[0-9]+$/ { a += $1; d += $2 } END { print "+" a, "-" d }'
+git log --no-merges --numstat --format='' -- . "${EX[@]}" \
+  | awk '$1 ~ /^[0-9]+$/ { a += $1; d += $2 } END { print "+" a, "-" d }'
+
+# 3. Surviving-blame share, at the coverage the census used: text files only, under the
+#    blame cap, blamed at HEAD. Then look each line's commit up in the AI-assisted set.
+#    Drop the two skip tests and this over-counts by every binary and generated blob.
+shas=$(mktemp); lines=$(mktemp)
+git log --no-merges -E -i --grep="$AI" --format=%H | sort -u > "$shas"
+git ls-files -- . "${EX[@]}" | while IFS= read -r f; do
+  [ "$(wc -c < "$f" 2>/dev/null || echo 0)" -le 2000000 ] || continue
+  [ -s "$f" ] && ! grep -Iq '' "$f" 2>/dev/null && continue
+  git blame --line-porcelain --no-progress HEAD -- "$f" 2>/dev/null
+done | awk '(length($1) == 40 || length($1) == 64) && $2 ~ /^[0-9]+$/ { print $1 }' > "$lines"
+awk 'NR == FNR { ai[$1]; next }
+     { total++ } $1 in ai { hit++ }
+     END { printf "%d of %d lines (%.1f%%)\n", hit, total, 100 * hit / total }' \
+  "$shas" "$lines"
+```
+
+## What the count covers
+
+- **Marker.** A commit counts as AI-assisted when its message matches `^[ \t]*co-authored-
+  by:.*(claude|anthropic|copilot|chatgpt|openai|gemini|cursor|codex|aider|devin|\[bot\])`,
+  case-insensitively. Merge commits are excluded throughout, because a merge authors no
+  content.
+- **Unmeasured history.** <Fill in or delete: the trailer convention starts at `<sha>`
+  (`<date>`), and the N commits before it are unmeasured rather than human-written.>
+- **Exclusions.** `*.lock`, `package-lock.json`, `yarn.lock`, `pnpm-lock.yaml`, `go.sum`,
+  `vendor/**`, `third_party/**`, `node_modules/**`, `dist/**`, `build/**`, `target/**`,
+  `*.min.js`, `*.min.css`, `*.map`, `**/*.generated.*`, `**/generated/**`,
+  `**/__snapshots__/**`.
+- **Blame flags.** `git blame` with no `-M` and no `-C`. Move and copy detection
+  reattributes moved lines to their original commit and can shift the surviving share by
+  tens of points, so the flags used are declared rather than left for the reader to guess.
+- **Coverage.** Tracked files: 1,422 blamed, 4 removed by the exclusion list, 449 skipped as
+  binary, 1 skipped over the 2,000,000-byte blame cap, 0 staged but absent at the stamped
+  sha, 0 whose blame failed and were counted as unattributed. Blame is taken at that sha, so
+  uncommitted working-tree edits sit outside every figure. Nothing was sampled: every other
+  line was counted.
+- **Floor, not measurement.** Untagged AI-assisted commits, if any exist, make every figure
+  above a lower bound.
+
+| Exclusion | Files removed |
+| --- | --- |
+| `package-lock.json` | 3 |
+| `go.sum` | 1 |
+
+## By model
+
+Models used, by commit count, at the same commit (merges excluded):
 
 | Model | Commits |
 | :-- | --: |
-| Claude Opus 5 | 403 |
-| Claude Opus 4.8 | 151 |
-| Claude Fable 5 | 55 |
+| Claude Opus 5 | 1,169 |
+| Claude Opus 5.5 | 161 |
+| Claude Opus 4.8 | 150 |
+| Claude Fable 5 | 53 |
+| Claude Sonnet 5 | 5 |
 | Claude Haiku 4.5 | 5 |
-| Claude Sonnet 5 | 4 |
+| Claude Fable 5.1 | 4 |
 | Claude Sonnet 4.6 | 1 |
 
 Some of those trailers carry a `(1M context)` suffix naming the long-context
-variant — 286 of the Opus 5 commits and 147 of the Opus 4.8 ones. It is the same
-model with a larger window, so the table folds them; the second command below
-prints them unfolded if you would rather see it raw.
+variant: 450 of the Opus 5 commits, 79 of the Opus 5.5 ones and 146 of the Opus 4.8
+ones. It is the same model with a larger window, so the table folds them; the second
+command below prints them unfolded if you would rather see it raw.
 
-Eight commits carry no trailer, and they divide three ways. **Four** are
+Twelve commits carry no trailer, and they divide four ways. **Four** are
 `github-actions[bot]` regenerating the roadmap's known-bugs block from the issue
 tracker — machine-written but not AI-written, and that distinction is the point of
 this file: a script rendering a JSON file into HTML is not a model making choices.
-**One** (`1687961`) adds attribution URLs for Bookcision, Readest and pretext to
-the README, typed by hand. The remaining **three** are oversights rather than
-categories — the `2.0.0` and `2.1.0` release stamps and one Go test refactor,
-each of which was AI-written and should have said so. They are named here instead
-of being quietly fixed, because a disclosure that rounds its own gaps away is not
-one.
+**One** (`16879616`) adds attribution URLs for Bookcision, Readest and pretext to
+the README, typed by hand. **Six** are oversights rather than categories, each
+AI-written and each of which should have said so: the `2.0.0` and `2.1.0` release
+stamps, one Go test refactor (`087b2dc0`), and three commits whose author is recorded
+as Claude with no trailer beside it (`faa0ec36`, `4da5b829`, `3121bf7e`). **One**
+(`ae85064b`, a CI fix) is recorded under the owner's name with no trailer, and the
+history does not say which it was. They are named here instead of being quietly
+fixed, because a disclosure that rounds its own gaps away is not one.
 
 To see it yourself:
 
@@ -154,24 +243,24 @@ AI-written code fails differently from hand-written code. It compiles, it reads
 well, it is plausibly commented, and it can still be wrong — so plausibility is
 worth nothing here and only execution counts. What the repo actually runs:
 
-- **1,806 Go test functions and 4,789 frontend tests, across 796 test files** — the
+- **1,819 Go test functions and 4,802 frontend tests, across 802 test files** — the
   Go half over real HTTP handlers against a real SQLite database, not mocks.
   Counted, not estimated, and every number here has a command that reproduces it:
 
   ```bash
   grep -rhoE '^func Test[A-Za-z0-9_]+' --include='*_test.go' . | wc -l   # Go functions
-  cd web/frontend && npx vitest run                                      # 4,789 of them
+  cd web/frontend && npx vitest run                                      # 4,802 of them
   cd web/frontend && npm run journeys                                    # + 114 in the browser
-  find . -name '*_test.go' -not -path './node_modules/*' | wc -l         # 292 Go files
+  find . -name '*_test.go' -not -path './node_modules/*' | wc -l         # 295 Go files
   find ./web/frontend -path '*/node_modules' -prune -o -type f \
        \( -name '*.test.*' -o -name '*.spec.*' -o -name '*.journey.*' \) \
-       -print | wc -l                                                    # 504 frontend
+       -print | wc -l                                                    # 507 frontend
   ```
 
-  **`npm test` NO LONGER RUNS ALL OF THEM, AND THAT IS THE POINT.** 4,789 is what
+  **`npm test` NO LONGER RUNS ALL OF THEM, AND THAT IS THE POINT.** 4,802 is what
   `npx vitest run` reports across the three vitest projects, and the browser tier is
   not among them — it has its own config, because it needs a globalSetup that builds
-  the binary and seeds a library. `npm test` runs two projects — 3,873 tests over 331
+  the binary and seeds a library. `npm test` runs two projects — 3,886 tests over 334
   files; `npm run lint:rules` runs the third, 916 assertions over 94 files; and
   `npm run journeys` runs 114 tests over 79 files against a real server in a real
   browser, which is the tier that would have caught the bug all this is named after.
@@ -201,7 +290,7 @@ worth nothing here and only execution counts. What the repo actually runs:
   recently from 1,153 / 1,977 / 338, from 1,336 / 2,218 / 394, from
   1,357 / 2,223 / 398, from 1,360 / 2,245 / 401, from 1,380 / 2,358 / 418, from
   1,391 / 2,366 / 419, from 1,466 / 2,772 / 471, from 1,493 / 3,041 / 520, from 1,493 / 3,071 / 521, from 1,493 / 3,083 / 522, from 1,493 / 3,111 / 523, from 1,493 / 3,324 / 533, from 1,494 / 3,350 / 535, from 1,494 / 3,416 / 540, from 1,494 / 3,426 / 541, from 1,494 / 3,431 / 542, from 1,494 / 3,434 / 543, from 1,494 / 3,435 / 543, from 1,494 / 3,436 / 543, from 1,494 / 3,439 / 543, from 1,494 / 3,448 / 543, from 1,494 / 3,449 / 543, from 1,494 / 3,450 / 543, from 1,494 / 3,562 / 551, from 1,508 / 3,590 / 555, from 1,508 / 3,595 / 556, from 1,508 / 3,610 / 558, from 1,508 / 3,616 / 559, from 1,508 / 3,624 / 561, from 1,509 / 3,626 / 562, from 1,509 / 3,631 / 563, from 1,512 / 3,633 / 563, from 1,513 / 3,642 / 564, from 1,514 / 3,645 / 565, from 1,522 / 3,645 / 565, from 1,524 / 3,646 / 565, from 1,533 / 3,648 / 566, from 1,538 / 3,652 / 567, from 1,542 / 3,652 / 567, from 1,685 / 4,102 / 633, from 1,685 / 4,135 / 636, from 1,687 / 4,137 / 636, from 1,690 / 4,142 / 636, from 1,690 / 4,151 / 636, from 1,692 / 4,154 / 636, from 1,692 / 4,156 / 636, from 1,692 / 4,157 / 636, from 1,692 / 4,158 / 636, from 1,703 / 4,188 / 638, from 1,703 / 4,191 / 638, from 1,705 / 4,198 / 638, from 1,707 / 4,201 / 638, from 1,708 / 4,202 / 638, from 1,708 / 4,209 / 639, from 1,708 / 4,219 / 640, from 1,708 / 4,234 / 641, from 1,708 / 4,245 / 642, from 1,708 / 4,248 / 643, from 1,708 / 4,257 / 644, from 1,708 / 4,265 / 644, from 1,708 / 4,272 / 645, from 1,708 / 4,281 / 646, from 1,710 / 4,292 / 646, from 1,713 / 4,296 / 647, from 1,713 / 4,299 / 647, from 1,713 / 4,312 / 648, from 1,731 / 4,430 / 660, from 1,738 / 4,430 / 664, from 1,738 / 4,435 / 665, from
-  1,738 / 4,455 / 681, from 1,738 / 4,470 / 695, from 1,804 / 4,784 / 792, from 1,804 / 4,787 / 794, and from 1,805 / 4,787 / 796 before the
+  1,738 / 4,455 / 681, from 1,738 / 4,470 / 695, from 1,804 / 4,784 / 792, from 1,804 / 4,787 / 794, from 1,805 / 4,787 / 796, from 1,806 / 4,789 / 796, from 1,806 / 4,793 / 797, from 1,806 / 4,794 / 797, from 1,815 / 4,794 / 799, from 1,816 / 4,794 / 800, from 1,818 / 4,794 / 800, from 1,818 / 4,797 / 801, from 1,819 / 4,797 / 801, and from 1,819 / 4,801 / 802 before the
   latest recount — which is why each one now sits beside the command that produces it.
   The last of those drifts is worth naming because it was one work session: a number
   recounted honestly at the start of a stretch is stale by the end of it.
@@ -371,7 +460,7 @@ worth nothing here and only execution counts. What the repo actually runs:
   the Delete key on a row of the annotations table and of the dialogue table each called a
   setter bound in their parent. Both were reachable buttons; both threw when pressed.
 
-  `test/pure/no-free-names.test.js` is the mechanical control. Babel is already in this
+  `test/rules/no-free-names.test.js` is the mechanical control. Babel is already in this
   project's `node_modules` — Vite's React plugin brings it — so the scope analysis costs no
   download and about a second, and it names the file and the line. It is declared in
   `devDependencies` anyway, because a transitive dependency is a fact about somebody else's
@@ -419,7 +508,7 @@ worth nothing here and only execution counts. What the repo actually runs:
   silently skipping `src/demo/install.js` for as long as that directory has existed, and
   every one still passes with it in scope. The six that remain read a directory that is
   not the source tree at all — `web/dist`, `src/textures`, `docs/plans`, the repo — and
-  `test/pure/one-walk.test.js` names each with its reason. So the count is a floor being
+  `test/rules/one-walk.test.js` names each with its reason. So the count is a floor being
   held rather than a debt being paid: what it stops now is a NEW guard walking the source
   tree by hand, which is the case that matters, because a new guard is written by whoever
   has just been bitten by the thing it checks and is not thinking about whether its own
@@ -526,7 +615,7 @@ worth nothing here and only execution counts. What the repo actually runs:
   The part worth keeping is WHY it was invisible. The probe deliberately does not fail on
   a missing ceiling — failing there is how a ratchet gets deleted rather than filled in —
   so a fixture name that misses the baseline turns the ratchet off and the run still exits
-  0. `test/pure/controls-ratchet.test.js` is the second control: it asserts, in 200ms,
+  0. `test/rules/controls-ratchet.test.js` is the second control: it asserts, in 200ms,
   that the shelf the harness names has a ceiling at every width the harness runs. Two
   fifty-minute runs cannot notice what a file-shape check finds instantly.
 
@@ -801,9 +890,9 @@ What that honestly does not cover:
   which is the ratchet working as intended rather than a number being relaxed. **Those two numbers are the honest
   measure of what is still undone here**, and they are asserted rather than described.
   Feeding the *prose* from `web/frontend/src/help.jsx` remains
-  [the roadmap's help &amp; density section](../roadmap.html#help-density).
+  [the roadmap's help &amp; density section](https://aaronified.github.io/tippani/roadmap.html#help-density).
   What 1.6.0 added is the cheaper
-  half of that: `web/frontend/test/pure/help.test.jsx` asserts that every screen a
+  half of that: `web/frontend/test/rules/help.test.jsx` asserts that every screen a
   nav list can reach has an entry, and that a control the app labels is a control
   the help names. It found three gaps on the first run — the whole Quotes filter
   row, the Catalogue's group-by, and an "Export all" button that had stopped
@@ -1006,7 +1095,7 @@ What can be stated from the tree:
 
 - **The dependency surface is deliberately tiny and fully declared** — three
   direct Go modules (`modernc.org/sqlite`, `golang.org/x/crypto`,
-  `golang.org/x/time`) in [`go.mod`](../../go.mod), and three runtime npm packages
+  `golang.org/x/time`) in [`go.mod`](https://github.com/aaronified/tippani/blob/main/go.mod), and three runtime npm packages
   (`react`, `react-dom`, `@chenglou/pretext`) in `web/frontend/package.json`.
   Everything else in the binary is standard library.
 - **What was borrowed is credited by name** in the README's *Attribution*
@@ -1035,7 +1124,7 @@ I am responsible for this code — for what it does, for its bugs, and for the
 decision to ship it. "An AI wrote it" is an explanation of method, never an
 excuse, and it does not transfer to whoever runs the software.
 
-Tippani is **MIT licensed** (see [`LICENSE`](../../LICENSE)) and I hold the copyright,
+Tippani is **MIT licensed** (see [`LICENSE`](https://github.com/aaronified/tippani/blob/main/LICENSE)) and I hold the copyright,
 on the same terms as any other MIT project. If you find something wrong, open an
 issue — a bug report is as useful here as anywhere, and arguably more so.
 

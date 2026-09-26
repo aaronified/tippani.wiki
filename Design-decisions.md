@@ -73,19 +73,19 @@ are touched rather than in one sweep.
 ## What this document is not
 
 It does not say how to build or test the app — that is
-[`Developing.md`](Developing.md). It does not say what is coming — that is
-[the roadmap](../roadmap.html). It does not say what a piece of the interface is called —
-that is [the UI glossary](../ui-glossary.html). It records **why**, and only why.
+[`Developing.md`](Developing). It does not say what is coming — that is
+[the roadmap](https://aaronified.github.io/tippani/roadmap.html). It does not say what a piece of the interface is called —
+that is [the UI glossary](https://aaronified.github.io/tippani/ui-glossary.html). It records **why**, and only why.
 
 One thing it deliberately does contain: decisions about things **not built yet**, where
 the constraint was agreed before the code — and, just as often, where the decision was
 *not to build it*. Those are marked *planned* or *deferred* on the grey line, and they
-cite [the roadmap](../roadmap.html). A constraint agreed in advance and then forgotten is how
+cite [the roadmap](https://aaronified.github.io/tippani/roadmap.html). A constraint agreed in advance and then forgotten is how
 a feature quietly arrives in the wrong shape; a deferral left unwritten is
 indistinguishable from an omission, and only one of the two is honest.
 
 **A feature's design is not one of those.** That lives in
-[`plans/`](../plans/) while the feature is unbuilt, and is folded in here — with a pass on
+[`plans/`](https://github.com/aaronified/tippani/tree/main/docs/plans/) while the feature is unbuilt, and is folded in here — with a pass on
 what the plan got wrong — the moment it ships. The distinction is between a *constraint*
 ("semantic search is deferred, and here is the cost that decided it") and a *design*
 ("here is how the bin will work"). Three designs were left sitting in the forward
@@ -252,7 +252,7 @@ Everything downstream answers to one fact: this runs on a low-powered NAS alread
 
 **Instead of.** The share-target route remains the no-app answer for a phone, and is still planned.
 
-**Reversal.** The refusal stands; my reasoning around it did not. I had written it as though the server were the only place OCR could live, which made a hosting decision read as a feature judgement. The entry now says so and the feature moved to the roadmap's [Android app](../roadmap.html#android) section rather than staying on the set-aside list.
+**Reversal.** The refusal stands; my reasoning around it did not. I had written it as though the server were the only place OCR could live, which made a hosting decision read as a feature judgement. The entry now says so and the feature moved to the roadmap's [Android app](https://aaronified.github.io/tippani/roadmap.html#android) section rather than staying on the set-aside list.
 
 **Approved.** I approved the original refusal and I approved correcting its scope. The correction is the point: what I got wrong was the boundary of my own argument, not its conclusion.
 
@@ -1560,7 +1560,7 @@ Books, films and shows share one catalogue shape, and everything about where you
 
 ### 'Shelf' belongs to reading status, so the collections backlog section became 'tag shelves'
 
-**Decided.** The roadmap's [collections](../roadmap.html#collections) section, formerly *Collections & shelves*, is now *Collections & tag shelves*.
+**Decided.** The roadmap's [collections](https://aaronified.github.io/tippani/roadmap.html#collections) section, formerly *Collections & shelves*, is now *Collections & tag shelves*.
 
 **Why.** "Shelf" now means where you stand with a work — reading, paused, completed. What that section builds is tags surfaced as first-class groupings, so it is tag shelves, and the plain word belongs to the other feature.
 
@@ -1572,7 +1572,7 @@ Books, films and shows share one catalogue shape, and everything about where you
 
 **Decided.** The shelf gives a status per work, a progress figure, a position and a read log with dates. All of it is your input, shown back to you, and nothing else consumes it. The specific temptations are listed: no read-log series in the Stats activity calendar; no "books finished this year" in the year in review; no reading-pace or completion charts; no progress- or completion-based achievements; no shelf status feeding the review deck's scheduling.
 
-**Why.** These are all plausible and all cheap-looking, which is why naming them individually is the only version of this boundary that survives. The roadmap's [serendipity](../roadmap.html#serendipity) section carries a back-reference at the exact spot someone would first reach for it, because that is the first place anyone would.
+**Why.** These are all plausible and all cheap-looking, which is why naming them individually is the only version of this boundary that survives. The roadmap's [serendipity](https://aaronified.github.io/tippani/roadmap.html#serendipity) section carries a back-reference at the exact spot someone would first reach for it, because that is the first place anyone would.
 
 **Approved.** My call, recorded under "Considered and set aside" so the boundary stays a decision instead of being rediscovered later as an opportunity.
 
@@ -1922,7 +1922,7 @@ Rule 3 exists because an as-you-type capitaliser is otherwise an unappealable on
 
 **Approved.** Mine. I chose the scope — names *and* titles, not names alone — knowing titles are the riskier half, which is why the promote-only rule and the yield had to come with it rather than after it.
 
-<sub>1.7.8 — `web/frontend/src/ui.jsx` · `web/frontend/test/pure/name-casing.test.js` · `web/frontend/test/dom/name-casing-field.test.jsx` · `CHANGELOG.md`</sub>
+<sub>1.7.8 — `web/frontend/src/ui.jsx` · `web/frontend/test/rules/name-casing.test.js` · `web/frontend/test/dom/name-casing-field.test.jsx` · `CHANGELOG.md`</sub>
 
 ### A film's supplier ids are editable, and a typed id pins the next search
 
@@ -1972,7 +1972,7 @@ That was sound about the id and wrong about the search that produces it: it defe
 
 **Nothing in the block changed in the move** — same components, same copy, same endpoints. A move that also rewrites is a move nobody can review. The one thing that did change was an accident and is worth recording: `toast` was called by two handlers and left behind by the import, so every key save threw after a successful PUT. `icon-imports.test.js` read JSX tags only and could not see a helper CALL; it reads a named list of shared helpers now, which is the same class-not-spelling widening that file already did once.
 
-<sub>`web/frontend/src/MetadataSources.jsx` · `web/frontend/src/Settings.jsx` (`SETTINGS_LAYOUT`) · `web/frontend/test/pure/icon-imports.test.js`</sub>
+<sub>`web/frontend/src/MetadataSources.jsx` · `web/frontend/src/Settings.jsx` (`SETTINGS_LAYOUT`) · `web/frontend/test/rules/icon-imports.test.js`</sub>
 
 ### A status chip appears only where there is something to say, and "working" is silence
 
@@ -2188,7 +2188,7 @@ The GET's own comment had been describing this card since the release before it 
 
 ### Fan-out to every source is slower and worse; a per-kind source picker is the planned answer
 
-**Decided.** Today a lookup fans out to whatever happens to be configured, in an order baked into the code, and you find out what it consulted by reading the result. The roadmap's [choose your metadata sources](../roadmap.html#metadata-sources) section plans checkboxes per lookup, remembered per kind.
+**Decided.** Today a lookup fans out to whatever happens to be configured, in an order baked into the code, and you find out what it consulted by reading the result. The roadmap's [choose your metadata sources](https://aaronified.github.io/tippani/roadmap.html#metadata-sources) section plans checkboxes per lookup, remembered per kind.
 
 **Why.** Fan-out spends every provider's quota on every query and gives the reader no way to say "just Open Library", which is the honest answer to a source that is simply wrong about a particular book. It also makes an unkeyed provider look broken: TMDB and TheTVDB do nothing without a key — their rule, not mine — and an unkeyed instance answers a 503 from a lookup that looked like it should work. Half of that half has shipped: Settings now says the state out loud with a chip reading "Built-in key" or "No key" plus a chip for whether the last book lookup worked, so it is no longer discovered by a failed lookup. What is open is the picker itself. Recorded as mine and still owed.
 
@@ -2675,7 +2675,7 @@ The third answer is the one worth naming, because it is the one nobody reaches f
 
 **Instead of.** Going straight to embeddings.
 
-<sub>planned — [search precision](../roadmap.html#search-precision) — `docs/roadmap.html`</sub>
+<sub>planned — [search precision](https://aaronified.github.io/tippani/roadmap.html#search-precision) — `docs/roadmap.html`</sub>
 
 ### Semantic search and `sqlite-vec` deferred indefinitely, as a decision
 
@@ -4003,7 +4003,7 @@ Falling back to the default rather than the nearest bound is the smaller of two 
 
 **Approved.** Mine, as a defect rather than a design: nothing about the theme changed, only what could reach it, and the honest version of the record is that the log and the roadmap both called it built for two releases on the strength of a passing server test.
 
-<sub>2.1.2 — `internal/httpapi/review_theme.go` · `web/frontend/src/review.jsx` · `web/frontend/src/anthologies.jsx` · `web/frontend/test/pure/theme-reachable.test.js`</sub>
+<sub>2.1.2 — `internal/httpapi/review_theme.go` · `web/frontend/src/review.jsx` · `web/frontend/src/anthologies.jsx` · `web/frontend/test/rules/theme-reachable.test.js`</sub>
 
 ## 9. Import and the Staging Queue
 
@@ -4327,11 +4327,11 @@ Imports used to parse and write in one shot, which meant a misdetected file was 
 
 ### Text cleanup belongs server-side and shared, not inside the OCR client
 
-**Decided.** De-hyphenating across line breaks, dropping page numbers and running heads, and normalising the quote marks and ligatures that get mangled in transit belong in [data hygiene](../roadmap.html#data-hygiene), server-side and shared — not in the Android client where the Android section first listed them.
+**Decided.** De-hyphenating across line breaks, dropping page numbers and running heads, and normalising the quote marks and ligatures that get mangled in transit belong in [data hygiene](https://aaronified.github.io/tippani/roadmap.html#data-hygiene), server-side and shared — not in the Android client where the Android section first listed them.
 
 **Why.** Every import source produces some of it, not just OCR, and the typographic-folding normaliser already exists for the dedupe hash. Putting it in the app would mean one source got the cleanup and the other seven did not.
 
-**Reversal.** The work is listed in the [Android app](../roadmap.html#android) section as OCR post-processing and I moved its home rather than its description. What I got wrong first time was locating a shared problem inside the feature that happened to surface it.
+**Reversal.** The work is listed in the [Android app](https://aaronified.github.io/tippani/roadmap.html#android) section as OCR post-processing and I moved its home rather than its description. What I got wrong first time was locating a shared problem inside the feature that happened to surface it.
 
 **Approved.** I approved the move and approved leaving the cross-reference in both sections, so neither reads as though the other forgot.
 
@@ -4587,9 +4587,9 @@ Copy keeps its words because copying is not sharing: it goes nowhere, it needs s
 
 ### Anthologies are the missing output of a commonplace book
 
-**Decided.** The roadmap's [anthologies](../roadmap.html#anthologies) section: a named, ordered list of quotes drawn from anywhere in the library, carrying prose of its own — an introduction, and commentary between the entries. Exported as one Markdown file, and via [interop](../roadmap.html#interop) as EPUB.
+**Decided.** The roadmap's [anthologies](https://aaronified.github.io/tippani/roadmap.html#anthologies) section: a named, ordered list of quotes drawn from anywhere in the library, carrying prose of its own — an introduction, and commentary between the entries. Exported as one Markdown file, and via [interop](https://aaronified.github.io/tippani/roadmap.html#interop) as EPUB.
 
-**Why.** Everything in Tippani today points inward: you file a passage, you find it again, you get asked about it. An anthology is what you make *from* the collection — a sequence you arranged, on a theme you chose, with the connective tissue that explains why these twelve passages belong next to each other. It is explicitly not a tag with a nicer hat: the two things a tag cannot do are hold an order and hold your writing, and those are the whole point. Letterboxd's lists are the closest proven form; the nearest thing in the annotation world is Zotero's extract-annotations-into-a-note, which is the most-used feature it has. It also reuses what exists — the bulk-select bar on three screens for composing, and the themed-deck [review loop](../roadmap.html#review-loop). Mine, and it is the one planned feature I would call load-bearing for what the app is *for*.
+**Why.** Everything in Tippani today points inward: you file a passage, you find it again, you get asked about it. An anthology is what you make *from* the collection — a sequence you arranged, on a theme you chose, with the connective tissue that explains why these twelve passages belong next to each other. It is explicitly not a tag with a nicer hat: the two things a tag cannot do are hold an order and hold your writing, and those are the whole point. Letterboxd's lists are the closest proven form; the nearest thing in the annotation world is Zotero's extract-annotations-into-a-note, which is the most-used feature it has. It also reuses what exists — the bulk-select bar on three screens for composing, and the themed-deck [review loop](https://aaronified.github.io/tippani/roadmap.html#review-loop). Mine, and it is the one planned feature I would call load-bearing for what the app is *for*.
 
 <sub>`docs/roadmap.html`</sub>
 
@@ -5277,7 +5277,7 @@ Two mechanisms for explaining a control both widened the page and neither worked
 
 **Approved.** The owner's, who asked for formatting and assets rather than only brevity — "the user should be able to easily scan the page to know where he needs to go, gets there with a click or a short scroll, and understands everything at a glance" — and who added, after the first pass, that the reader "is not a complete idiot".
 
-<sub>2.0.1 — `web/frontend/src/help.jsx` · `web/frontend/src/ui.jsx` · `web/frontend/src/gestures.jsx` · `web/frontend/test/pure/help-budget.test.js`</sub>
+<sub>2.0.1 — `web/frontend/src/help.jsx` · `web/frontend/src/ui.jsx` · `web/frontend/src/gestures.jsx` · `web/frontend/test/rules/help-budget.test.js`</sub>
 
 ### A gesture is drawn, and the drawing is abstract so it cannot go stale
 
@@ -5664,7 +5664,7 @@ Library and Catalogue never met it because they pass `'annotation'` and `'dialog
 
 <sub>2.1.3 — `internal/i18n/i18n.go` · `web/frontend/src/i18n.js` · `internal/olog/codes.go` · `docs/wiki/Troubleshooting.md`</sub>
 
-<sub>2.1.0 → 2.1.1 (reversal) — `internal/i18n/i18n.go` · `internal/i18n/en.txt` · `internal/i18n/bn.txt` · `internal/i18n/README.md` · `web/frontend/src/i18n.js` · `web/frontend/src/locale.jsx` · `internal/httpapi/locale_handlers.go` · `scripts/locale-template.mjs` · `web/frontend/test/pure/locale-resolve.test.js` · `web/frontend/test/pure/help-budget.test.js` · `web/frontend/test/pure/translated-not-sliced.test.js` · `docs/plans/multilingual.md`</sub>
+<sub>2.1.0 → 2.1.1 (reversal) — `internal/i18n/i18n.go` · `internal/i18n/en.txt` · `internal/i18n/bn.txt` · `internal/i18n/README.md` · `web/frontend/src/i18n.js` · `web/frontend/src/locale.jsx` · `internal/httpapi/locale_handlers.go` · `scripts/locale-template.mjs` · `web/frontend/test/pure/locale-resolve.test.js` · `web/frontend/test/rules/help-budget.test.js` · `web/frontend/test/rules/translated-not-sliced.test.js` · `docs/plans/multilingual.md`</sub>
 
 ### Six default portraits, picked by a hash of the name
 
@@ -5734,7 +5734,7 @@ A popup that places itself in CSS is correct exactly once, and a board that re-p
 
 **Decided.** Reversed. Every dropdown, menu and suggestion list used `position: absolute; top: calc(100% + 4px)`, and a separate rule raised a whole card above its neighbours whenever a menu was open inside it. **Why it was wrong.** `top: calc(100% + N)` is right exactly once — when there is room below the trigger. Open a Select near the bottom of a phone screen and the panel rendered below the fold, so choosing an option meant scrolling the page to reach options that were supposed to be in front of you. A menu you have to go looking for is a menu that has failed. The z-index rule is the tell: it dragged the card's cover, its quote and its shadow up along with the menu, because an absolutely-positioned menu cannot escape its own card. A workaround that has to move four things to reveal one is a workaround for a structural mistake. Both were mine, and the second is the evidence I should have read years earlier.
 
-<sub>`web/frontend/test/pure/popup-offsets.test.js`</sub>
+<sub>`web/frontend/test/rules/popup-offsets.test.js`</sub>
 
 ### The desktop ⋯ menu portalled to `<body>` — the origin of the standing rule
 
@@ -5750,7 +5750,7 @@ A popup that places itself in CSS is correct exactly once, and a board that re-p
 
 **Why.** CSS cannot do this, and not for want of a cleverer rule: to know it is off the screen a popup has to measure the **viewport**, and an absolutely-positioned element is placed against its offset parent, which knows nothing about where on the page it ended up. Anchor positioning would do it natively and is not yet safe to rely on. So placement moved into JS, and with it into a portal — a card that sets `container-type` or `transform` is a containing block *and* a stacking context, and a popup inside one cannot escape however it is positioned. The arithmetic is a separate pure function because jsdom applies no layout and reports every rectangle as zeros: a test driving this through the DOM would assert that nothing fits inside nothing. The invariant is now the strong form — not "these two composed classes do not contradict each other" but "no popup class places itself at all" — and writing a `top` back fails three tests by name. It applies to the selects, the multi-selects, the tag and work suggestion lists, the ⋯ menus, the shelf chip, the calendar and the import format picker at once. My call, and one primitive rather than nine local patches is the whole argument.
 
-<sub>`web/frontend/src/ui.jsx` · `web/frontend/test/pure/popup-offsets.test.js`</sub>
+<sub>`web/frontend/src/ui.jsx` · `web/frontend/test/rules/popup-offsets.test.js`</sub>
 
 ### Flip only when the preferred side cannot fit and the other is roomier; always cap
 
@@ -5776,7 +5776,7 @@ A popup that places itself in CSS is correct exactly once, and a board that re-p
 
 **Decided.** Reversed. The collapsed colour list rendered as `className="cs-menu token-menu"` — `.token-menu` for the popover look, `.cs-menu` for placement. **Why I was wrong.** Reusing `.token-menu` for the border, shadow and entrance animation was the right instinct. What I missed is that `.token-menu` also *places* itself, because it was written for a dropdown hanging under a text input: `top: calc(100% + 4px)`. `.cs-menu` set `bottom` to open upwards and never cleared the `top`. Nothing conflicts in the way CSS usually conflicts, which is why it survived review — neither declaration loses. For a box with `height: auto`, `top` and `bottom` both set is not a tie to be broken: CSS solves for the *height*, and against a 44px anchor that came out near −60px. What reached the screen was the border, twice, with nothing between. It was unusable for a whole release, and all six existing tests over that picker passed the entire time, because they test behaviour and this was layout. Both offsets have to be cleared, which is now enforced as "no popup sets an offset at all".
 
-<sub>`web/frontend/test/pure/popup-offsets.test.js`</sub>
+<sub>`web/frontend/test/rules/popup-offsets.test.js`</sub>
 
 ### A container query, not a media query or a ResizeObserver, chooses the collapsed colour picker
 
@@ -5984,7 +5984,7 @@ That was true about a parent record and false about a destination. The quote liv
 
 **Why.** A wheel or a swipe that runs past the end of a popup carries on into the page behind it. Nothing throws and nothing looks broken while it happens — the page you cannot see moves under the dialog you are reading, and it is still moved when you close it, so you come back somewhere you never navigated to. Nine scroll containers were affected and only two declared the property, which makes it a bug of *omission* — and the failure mode is not "someone wrote the wrong value", it is "someone adds `overflow-y: auto` next year and never thinks about chaining at all". Only a sweep catches that. The second half was worse than the report: CSS containment only governs a scroll that *started* inside the overlay, so eleven full-viewport overlays needed the body lock as well. My call to write the invariant rather than eleven fixes, and it is the pattern the popup-offsets test later copied.
 
-<sub>`web/frontend/test/pure/scroll-containment.test.js`</sub>
+<sub>`web/frontend/test/rules/scroll-containment.test.js`</sub>
 
 ### An `ErrorBoundary` shows the real error instead of a white screen
 
@@ -6498,7 +6498,7 @@ So the folder holds nothing. It is a rendering of a filter — open it and you a
 
 ### Info dots are what the control does plus one consequence, and it is enforced
 
-**Decided.** An info dot's copy is capped at 240 characters and three sentences per branch, checked by `test/pure/infodot-copy.test.js`. Seventeen were rewritten; the longest went from 988 characters to 281.
+**Decided.** An info dot's copy is capped at 240 characters and three sentences per branch, checked by `test/rules/infodot-copy.test.js`. Seventeen were rewritten; the longest went from 988 characters to 281.
 
 **Why.** The five-word rule works — of 162 tooltip labels only five exceed it, each by one word — but it has an unbounded consequence nobody had noticed: longer copy was told to go and live in an info dot, and nothing ever constrained an info dot. They grew to 400, 700, nearly a thousand characters, and what filled them was consistently RATIONALE rather than instruction. One spent 680 characters on a switch whose behaviour takes 90.
 
@@ -6510,7 +6510,7 @@ So the folder holds nothing. It is a rendering of a filter — open it and you a
 
 **Approved.** The reader's, in the form "every line must pass a rigour test — is it absolutely necessary for the understanding?"
 
-<sub>1.13.0 — `web/frontend/test/pure/infodot-copy.test.js` · `web/frontend/src/share.jsx` · `web/frontend/src/Account.jsx` · `web/frontend/src/Settings.jsx`</sub>
+<sub>1.13.0 — `web/frontend/test/rules/infodot-copy.test.js` · `web/frontend/src/share.jsx` · `web/frontend/src/Account.jsx` · `web/frontend/src/Settings.jsx`</sub>
 
 ### A book has three credits, and the other two are people rather than strings
 
@@ -6561,7 +6561,7 @@ Embedded wins on the thing this app is actually for. The promise is stated in th
 
 ### A timeline label is a year, and a year has to be readable and honest about its scale
 
-**Decided.** The column ticks move off `--font-mono` to `--font-ui` at 10.5/500, the tick row grows 46 → 58px with `.tl-row` growing by the same 12 so the plot keeps its 110px, `slashed-zero` is removed from the gap markers, and `bucketLabel(start, size)` replaces `decadeLabel` everywhere the scale is not a decade. `test/pure/timeline-metrics.test.js` holds the stylesheet against `StatsPage.jsx`.
+**Decided.** The column ticks move off `--font-mono` to `--font-ui` at 10.5/500, the tick row grows 46 → 58px with `.tl-row` growing by the same 12 so the plot keeps its 110px, `slashed-zero` is removed from the gap markers, and `bucketLabel(start, size)` replaces `decadeLabel` everywhere the scale is not a decade. `test/rules/timeline-metrics.test.js` holds the stylesheet against `StatsPage.jsx`.
 
 **Why.** 1.13.0 was asked to fix "8 and 0 look exactly the same" on this chart. It changed the year markers *inside* a folded gap, wrote a long comment about why the mono face was wrong for them, and left the ticks under every column — the labels anyone actually reads, one per bucket — at mono 9px. The report came back unchanged, correctly. Fixing an instance of a problem and describing it as the class is the failure worth naming here: the comment I wrote made the remaining case harder to find, because it read as though the work was done.
 
@@ -6575,7 +6575,7 @@ Embedded wins on the thing this app is actually for. The promise is stated in th
 
 **Approved.** The reader's, in the form "the timeline font is not fixed. 8 and 0 are still identical. i think that is because you are using a font that uses a slanted slash for 0" — which named the slash I had added.
 
-<sub>1.13.2 — `web/frontend/src/index.css` · `web/frontend/src/StatsPage.jsx` · `web/frontend/test/pure/timeline-metrics.test.js`</sub>
+<sub>1.13.2 — `web/frontend/src/index.css` · `web/frontend/src/StatsPage.jsx` · `web/frontend/test/rules/timeline-metrics.test.js`</sub>
 
 ### A decade is a door; a year and a century are deliberately not
 
@@ -6688,7 +6688,7 @@ in 1.6.0 rather than with the accessibility work it belongs to, because 1.6.0 ad
 more textured surfaces and shipping those with no way off was not defensible. What is
 left — raising ink and hairline contrast to WCAG AA, and an in-app switch for a reader
 whose OS is not set that way — is on the roadmap under
-[access &amp; reading comfort](../roadmap.html#access).
+[access &amp; reading comfort](https://aaronified.github.io/tippani/roadmap.html#access).
 
 **Approved.** Mine, and I approved pulling it forward rather than letting the release ship
 without it.
@@ -6929,7 +6929,7 @@ It said so in a paragraph under the Labels row's style chips, shown to every rea
 
 **Approved.** Mine, prompted by the crash.
 
-<sub>1.15.2 — `web/frontend/test/pure/icon-imports.test.js` · `web/frontend/src/Settings.jsx`</sub>
+<sub>1.15.2 — `web/frontend/test/rules/icon-imports.test.js` · `web/frontend/src/Settings.jsx`</sub>
 
 ## 16. Serving and Running It: HTTP Surface, Logging, TLS and Updates
 
@@ -6942,6 +6942,52 @@ The HTTP surface is stdlib routing with compression and paging added without cha
 **Instead of.** Serving the API at the root and reserving path prefixes for the SPA, which makes every new route a potential collision.
 
 <sub>1.0.0 — `internal/httpapi/server.go` · `docs/wiki/Design-decisions.md`</sub>
+
+### `/healthz` asks the pool for a connection, and an API request waits ten seconds for one at most
+
+*Issue #40: the container reported healthy, its log looked normal, and nothing loaded until a
+restart.*
+
+**Decided.** `/healthz` waits up to two seconds for a pooled connection and runs one read on it,
+the read GET /api/auth/status runs, outside a transaction so a writer holding SQLite's lock does
+not turn it red. It answers 200, or 503 with a TIP-HEALTH code and the pool's counts, and the
+healthcheck subcommand prints that reason so `docker inspect` shows it. The `/api` mount waits up
+to ten seconds (twice busy_timeout) for a connection before any handler runs, hands it straight
+back, and answers 503 "changed nothing" if none came free. A table of the requests in flight names
+any request past the 60-second write deadline once (TIP-HTTP-003), and a failed check or refusal
+lists the oldest ones. It is swept on every arrival and every health check, with no goroutine and
+no ticker.
+
+**Why a check at the door and not a deadline.** No database call in this app carries a context:
+every Query, QueryRow, Exec and Begin runs on context.Background(), so database/sql's wait for a
+connection ends only when one is freed, and a request deadline would bound nothing. One bounded
+wait before the handler bounds the wait #40 describes, and cuts no backup, restore, update or
+import short.
+
+**What it does not do, said plainly.** It restarts nothing: plain Docker and Compose do not
+restart an unhealthy container. A wait inside a handler is named, not bounded. And #40's own
+evidence may not be this at all. Loading a page writes an access line even when the pool is stuck,
+because the page needs no database, and the reported log had none after "listening", which points
+at requests not reaching the process, such as the host's port publish. Troubleshooting now teaches
+that reading.
+
+**Instead of.** Per-request deadlines and http.TimeoutHandler, which bound nothing while the
+queries ignore context. A wrapper around every database call that bounds its own wait, which would
+start a goroutine per statement, a design question this repo settles before code. A bigger pool,
+which moves the cliff. A line at every request's arrival, which doubles the log. A watchdog
+goroutine, which the repo's rule forbids. A guard that keeps /healthz green while API requests are
+still finishing, so a busy pool (a writer can hold a connection for busy_timeout, longer than the
+check's two seconds) never logs a red check: left out for now, because Docker needs three failures
+in a row and a single burst is documented as needing nothing. Moving the read of the name
+separators out of the nineteen transactions that take a second connection while holding one: it is
+the wait this door names but does not bound, and it is a change across nineteen handlers, so it is
+its own piece of work.
+
+**Reversal.** It partly reverses the entry above: a green probe still writes nothing, but a failed
+one writes an [error] line, and the first green after it says so. That entry's "stdout" was always
+stderr: the access line goes through the standard logger.
+
+<sub>3.0.1 — `internal/httpapi/health.go` · `internal/httpapi/inflight.go` · `internal/store/health.go` · `cmd/tippani/main.go`</sub>
 
 ### Response gzip from `compress/gzip`, decided at `WriteHeader`
 
@@ -7099,7 +7145,7 @@ The HTTP surface is stdlib routing with compression and paging added without cha
 
 **Instead of.** Going straight to the native widget, which would be submitted into a decline.
 
-<sub>planned — [homepage widget](../roadmap.html#homepage-widget) — `docs/roadmap.html`</sub>
+<sub>planned — [homepage widget](https://aaronified.github.io/tippani/roadmap.html#homepage-widget) — `docs/roadmap.html`</sub>
 
 ## 17. Verification, Release Engineering and Provenance
 
@@ -7205,7 +7251,7 @@ This code was written almost entirely by AI, which fails differently: it compile
 
 **Approved.** Mine, and I approved the source-reading version after the glossary generator had already demonstrated the self-agreeing failure.
 
-<sub>1.6.0 — `CHANGELOG.md` · `How-this-was-written.md` · `web/frontend/test/pure/help.test.jsx`</sub>
+<sub>1.6.0 — `CHANGELOG.md` · `How-this-was-written.md` · `web/frontend/test/rules/help.test.jsx`</sub>
 
 ### A bug of omission needs a stylesheet invariant sweep, not a case
 
@@ -8429,7 +8475,7 @@ own icon-import test already records where that ends: a checker nobody believes 
 deleted. Each matcher was narrowed until every remaining finding was real, and all nine
 that survived were fixed.
 
-<sub>Unreleased — `web/frontend/scripts/glossary-build.mjs` · `web/frontend/scripts/glossary/` · `web/frontend/src/tokens.js` · `web/frontend/src/ui.jsx` · `web/frontend/test/pure/tokens.test.js` · `web/frontend/test/pure/glossary-registry.test.js` · `scripts/glossary-css.mjs` (deleted)</sub>
+<sub>Unreleased — `web/frontend/scripts/glossary-build.mjs` · `web/frontend/scripts/glossary/` · `web/frontend/src/tokens.js` · `web/frontend/src/ui.jsx` · `web/frontend/test/rules/tokens.test.js` · `web/frontend/test/rules/glossary-registry.test.js` · `scripts/glossary-css.mjs` (deleted)</sub>
 
 ### A fill has to argue for itself, and only four arguments count
 
@@ -8587,7 +8633,7 @@ to see a glyph change shape on a state change should find the reason rather than
   pack, unasked, would be the wrong way round.
 - **Approved** — reported to the owner as findings at the end of the standing-rules pass.
 
-<sub>Unreleased — `web/frontend/src/ui.jsx` · `web/frontend/src/index.css` · `web/frontend/src/tokens.js` · `web/frontend/src/cast.jsx` · `web/frontend/src/Account.jsx` · `scripts/screenshots/typescale.mjs` · `web/frontend/test/dom/edge-fade.test.jsx` · `web/frontend/test/dom/entrance-rule.test.jsx` · `web/frontend/test/pure/spacing-debt.test.js`</sub>
+<sub>Unreleased — `web/frontend/src/ui.jsx` · `web/frontend/src/index.css` · `web/frontend/src/tokens.js` · `web/frontend/src/cast.jsx` · `web/frontend/src/Account.jsx` · `scripts/screenshots/typescale.mjs` · `web/frontend/test/dom/edge-fade.test.jsx` · `web/frontend/test/dom/entrance-rule.test.jsx` · `web/frontend/test/rules/spacing-debt.test.js`</sub>
 
 ### The navigation is a rail down the left edge, not a strip across the top
 
@@ -9050,6 +9096,9 @@ to see a glyph change shape on a state change should find the reason rather than
 
 ### OPEN — the nightly `-race` sweep no longer fits in its hour
 
+*Closed at 3.0.1 by "internal/httpapi is raced nightly in six shards" below. The per-package
+split after this entry did not close it, whatever that entry said.*
+
 - **Measured 2026-09-01**, on an otherwise idle machine: `go test -race
   ./internal/httpapi/` did not finish in 55 minutes. It panicked on the timeout with the
   suite still working — **no data race, no deadlock**, five goroutines alive and one test
@@ -9123,22 +9172,59 @@ beside it. The owner's answer: "Fall back to icon rail. And also get rid of 200%
   one, and the answer is to fix it rather than to write the number down.
 
 <sub>Unreleased — `web/frontend/src/ui.jsx` (NameScroll) · ten screens ·
-`test/pure/no-truncated-names.test.js` · `scripts/screenshots/typescale-baseline.json`</sub>
+`test/rules/no-truncated-names.test.js` · `scripts/screenshots/typescale-baseline.json`</sub>
 
 ### The nightly `-race` sweep is sharded by package
 
-*Closes the third open question. The owner: "Shard the nightly by package."*
+*Was said to close the open question above; it did not. The owner: "Shard the nightly by
+package."*
 
 - **One job per package, `fail-fast: false`,** which is the point rather than a detail: a
   race in `internal/store` must not cancel the run that would have found the one in
-  `internal/importer`. 60m per package rather than for the tree — `httpapi` is the only one
-  that needs it, and the rest cost nothing by being allowed the same ceiling.
+  `internal/importer`. 60m per package. That gave `internal/httpapi` nothing it did not
+  already have — `-timeout` applies to each test binary on its own — and the 2.2.9 nightly
+  (run 36112406641) timed out in it anyway; see the next entry.
 - **The list is explicit and a test keeps it honest.** `go list ./...` in a shell step
   would be self-maintaining and would also silently drop a renamed package, with the sweep
   going green because it swept nothing — the same false green that cost this repo v1.7.4.
   `TestEveryTestedPackageIsInTheNightlySweep` fails in both directions.
 
 <sub>Unreleased — `.github/workflows/ci.yml` · `internal/olog/codes_test.go`</sub>
+
+### internal/httpapi is raced nightly in six shards, by test name
+
+*Closes the open question above.*
+
+- **Six jobs, one package, a sixth of its tests each.** `race-nightly-httpapi` is a matrix
+  of six shards over one package, `./internal/httpapi`, named once in the job's `PKG`. Each
+  shard lists the package's tests from the race binary (`go test -race -list`), takes
+  every sixth in round-robin, and runs them with its own `-timeout 60m` and `-count=1`.
+  The share is never written down, so a test added tomorrow lands in a shard with nothing
+  to update, and the shard count is the matrix's own size.
+- **The package is not a matrix axis,** because that is what keeps the matrix's size equal
+  to the shard count. It was one at first. A second entry there would have doubled the
+  size, so each job would take every twelfth test and half of both packages would go
+  unraced, with every per-name check green. A second package that needs splitting gets a
+  job of its own.
+- **Every shard checks every test it was dealt, by name,** as the per-push job checks its
+  five. A `-run` pattern that matches nothing exits 0, which is the false green that cost
+  v1.7.4.
+- **Instead of.** Raising the package's timeout alone: one job well over an hour, which is
+  a job nobody reads. Sampling the sweep: it stops being a sweep. Sharding by package, the
+  entry above: it named the package but gave it no more time.
+- **Whose call.** The session's own. It had reported this timeout to the owner as "a budget
+  decision for you", and then took the decision under the owner's "work on the fixes for
+  v3.0.1". The owner may reverse it.
+- **Not yet measured on a runner under `-race`.** Without `-race` (the container that built
+  it has no C compiler), 1,360 tests split 227/227/227/227/226/226 and every shard passed on
+  its final run. On the first pass shard 6 reported two failures. That log was not kept
+  (5ae0f6c8), so the two are unnamed. Shard 6 was then run again, unraced, at 1,371 tests
+  (its share is 228), with `-count=3` and the log kept: 684 of 684 passed, in 414 seconds.
+  So a first-night failure in shard 6 is more likely a race than that flake, though three
+  clean runs do not rule the flake out. `workflow_dispatch` runs the sweep by hand, so the
+  first measurement need not wait for 03:00.
+
+<sub>3.0.1 — `.github/workflows/ci.yml` · `docs/wiki/Developing.md`</sub>
 
 ### The work detail is two columns, and it opts out of the window's scroll
 
@@ -9274,7 +9360,7 @@ mistake is more useful than the fix.*
   `scrollHeight` is a constant 0 there — so nothing in 2,238 frontend tests could fail on
   any of this, and "done, suite green" was an honest sentence about the wrong thing.
 - **So there are two guards, because one cannot do it.**
-  `test/pure/screen-scroll-chain.test.js` reads the stylesheet and fails when a link is
+  `test/rules/screen-scroll-chain.test.js` reads the stylesheet and fails when a link is
   deleted (it also fails on the specific child-combinator form, since that is the version
   that shipped); `scripts/screenshots/frame-scroll.mjs` — `make frame-scroll` — opens a
   book in Firefox at 1440×900 and 1440×520 and fails on a clipped page, on a column that
@@ -9282,14 +9368,14 @@ mistake is more useful than the fix.*
   is not decoration: the fixture's books carry three quotes, which fit whatever the frame
   does, so at one size a broken stream and a working one report the same number.
 
-<sub>Unreleased — `web/frontend/src/index.css` · `test/pure/screen-scroll-chain.test.js` ·
+<sub>Unreleased — `web/frontend/src/index.css` · `test/rules/screen-scroll-chain.test.js` ·
 `scripts/screenshots/frame-scroll.mjs` · `Makefile`</sub>
 
 <sub>Unreleased — `web/frontend/src/ui.jsx` (`DetailFrame`, `useScreenOwnsScroll`,
 `useColumnScroll`, `MediaBlock`, `COVER_MIN_W`) · `works.jsx` (`WorkHero`, `HeroKindRow`,
 `HeroGenres`, `HeroFact`) · `Library.jsx` · `Movies.jsx` · `App.jsx` · `index.css` ·
 `CoverPicker.jsx` ·
-`test/pure/cover-floor.test.js` · `test/dom/media-block.test.jsx`</sub>
+`test/rules/cover-floor.test.js` · `test/dom/media-block.test.jsx`</sub>
 
 ### A deadline that cannot reach the connection fails by doing nothing
 
@@ -9405,7 +9491,7 @@ undone.*
   that test for the bug.
 
 <sub>Unreleased — `web/frontend/src/Library.jsx` · `Movies.jsx` · `WorkDetails.jsx` ·
-`MetadataPage.jsx` · `test/pure/full-state-put.test.js` · `test/pure/work-put-shape.test.js` ·
+`MetadataPage.jsx` · `test/pure/full-state-put.test.js` · `test/rules/work-put-shape.test.js` ·
 `test/dom/metadata-apply.test.jsx`</sub>
 
 ### The board header is one row, and the settings went behind ⋯
@@ -9628,7 +9714,7 @@ another will open a popup with settings, stat, and metadata."*
 
 <sub>Unreleased — `internal/updater/docker.go` · `internal/httpapi/cast_images.go` ·
 `web/frontend/src/index.css` · `Settings.jsx` · `docs/wiki/Troubleshooting.md` ·
-`test/pure/sticky-hover.test.js` · `internal/httpapi/character_merge_test.go`</sub>
+`test/rules/sticky-hover.test.js` · `internal/httpapi/character_merge_test.go`</sub>
 
 ### Duplicate a quote, and a cluster that was asked for the wrong name
 
@@ -10277,7 +10363,7 @@ second of the three gaps the prototype sweep named.
 
 <sub>Unreleased — `internal/httpapi/field_offers.go` · `reverify_handlers.go` ·
 `web/frontend/src/fieldOffers.jsx` · `ui.jsx` · `WorkDetails.jsx` · `ReverifyReview.jsx` ·
-`index.css` · `internal/i18n/{en,bn}.txt` · `test/pure/offers-fields.test.js` ·
+`index.css` · `internal/i18n/{en,bn}.txt` · `test/rules/offers-fields.test.js` ·
 `test/dom/field-offers.test.jsx` · `internal/httpapi/field_offers_test.go`</sub>
 
 ### The list you pick a link from, and the roster it is deliberately not
@@ -10454,7 +10540,7 @@ through a green suite declaring no `overflow-x` at all, so the box grew to fit i
 and the 26px mask never landed. The row test had a case named "scrolls under the fade rather
 than wrapping" whose body asserted the box wore the class `speaker-chips` — a hollow claim
 that could not fail. jsdom has no layout, so it genuinely cannot measure a fade; what it can
-do is read the stylesheet, and `test/pure/scroller-boxes.test.js` now sweeps every
+do is read the stylesheet, and `test/rules/scroller-boxes.test.js` now sweeps every
 `<Scroller>` in the source for a class that declares an overflow on the axis it was handed.
 It is the complement of `scroll-containment.test.js`, which audits the boxes that DO scroll:
 that one catches "somebody adds an overflow and never thinks about chaining", this one
@@ -10653,7 +10739,7 @@ and the dub section), the exhaustive tile chooser over `whos-in-it`, "Set for th
 and "Remove from all works" one at a time.
 
 <sub>Unreleased — `web/frontend/src/identityScope.js` · `identityGlobal.jsx` · `identity.jsx`
-· `internal/store/identity.go` · `test/pure/identity-scope.test.js`</sub>
+· `internal/store/identity.go` · `test/rules/identity-scope.test.js`</sub>
 
 ### The favourite tile grows a work, and every pill becomes a door
 
@@ -11520,7 +11606,7 @@ not what they are reporting.
 **Still unverified on the owner's phone**, which is the only place this defect has ever been
 observed.
 
-<sub>Unreleased — `web/frontend/src/ui.jsx` · `web/frontend/src/index.css` · `scripts/screenshots/sheet-drag.mjs` · `web/frontend/test/pure/sheet-head-owns-the-drag.test.js`</sub>
+<sub>Unreleased — `web/frontend/src/ui.jsx` · `web/frontend/src/index.css` · `scripts/screenshots/sheet-drag.mjs` · `web/frontend/test/rules/sheet-head-owns-the-drag.test.js`</sub>
 
 
 ### The second count could only ever read one, and the hero picture stopped opening
@@ -11605,7 +11691,7 @@ A failure while the viewer is up takes the viewer down with it, which is new.
 <sub>Unreleased — `internal/httpapi/whos_in_it.go` · `whos_in_it_test.go` ·
 `web/frontend/src/identity.jsx` · `identityLocal.jsx` · `identityScope.js` ·
 `characterRows.jsx` · `ui.jsx` · `index.css` · `internal/i18n/en.txt` · `bn.txt` ·
-`test/dom/portrait-zoom.test.jsx` · `test/pure/identity-scope.test.js`</sub>
+`test/dom/portrait-zoom.test.jsx` · `test/rules/identity-scope.test.js`</sub>
 
 ### One class served two marks, and a four-screen instruction shipped as one screen
 
@@ -11693,7 +11779,7 @@ reader says so. The fixture uses that verb now; the count was right and the test
 `identityGlobal.jsx` · `identityLocal.jsx` · `WorkDetails.jsx` · `identity.jsx` ·
 `internal/store/quote_person.go` · `quote_cast.go` · `internal/httpapi/identity_handlers.go`
 · `book_handlers.go` · `movie_handlers.go` · `internal/i18n/en.txt` · `bn.txt` ·
-`test/pure/src-mark-visible.test.js` · `quote-pair-everywhere.test.js` (new) ·
+`test/rules/src-mark-visible.test.js` · `quote-pair-everywhere.test.js` (new) ·
 `test/dom/settings-key-field.test.jsx` · `identity_counts_test.go` (new)</sub>
 
 ### The one endpoint that can rename had no caller, and a moved block left its scope
@@ -15189,7 +15275,7 @@ got rebuilt. About three-quarters of `internal/httpapi` already drives a real
 rot was in the frontend, so the frontend is where the new tier went.
 
 **AND THE REPO ALREADY KNEW.** `Makefile:46`, of a source scanner: *"jsdom has no layout,
-so the vitest suite cannot see this at all — `test/pure/screen-scroll-chain.test.js` guards
+so the vitest suite cannot see this at all — `test/rules/screen-scroll-chain.test.js` guards
 the stylesheet half, and this measures the result."* It kept both — the scanner that checks
 the spelling and the probe that checks the result — and left the probe out of CI. The
 diagnosis was written down years before the cure.

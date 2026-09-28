@@ -209,7 +209,7 @@ The route groups themselves, so you can find the noun you want:
 | `shelf.go` · `read_history_handlers.go` | Shelf status, the legal transitions, and the read log. |
 | `stats_handlers.go` | Everything the Stats page draws. |
 | `export_handlers.go` · `export_quotes.go` | Markdown export per work and for the whole library, and the standalone-quote `type:`. |
-| `import_handlers.go` · `import_quotes.go` · `import_movies.go` · `import_staged_bulk.go` · `import_dupes.go` | Upload, stage, bulk-edit and de-duplicate. |
+| `import_handlers.go` · `import_queue.go` · `import_quotes.go` · `import_movies.go` · `import_staged_bulk.go` · `import_dupes.go` | Upload, stage, bulk-edit and de-duplicate. An upload is a queued job (`import_queue.go`: the spool it waits in, and the job that stages it), and so is an approval. |
 | `metadata_handlers.go` · `metadata_library.go` · `metadata_bulk.go` · `lookup_handlers.go` · `reverify_handlers.go` | Source keys, the coverage console, bulk correction, one-off lookups, and the preview-then-apply re-verify flow. |
 | `cast.go` · `cast_handlers.go` | A work's cast: the row every screen reads, and the six fields 0063 added to it — two about the CREDIT (its note and the language of that performance) and four about the character in THIS work (part, first appearance, age, and the spellings this work uses). All six take the optional-pointer contract, because five screens save this row and none has a box for every field. |
 | `whos_in_it.go` | Everything behind one carousel tile: the work's own page, every character linked to it, and everybody it credits in any role — plus, per character, how many quotes of theirs this work holds and in how many distinct places. One request, because a chooser opens on a press. |
@@ -218,7 +218,7 @@ The route groups themselves, so you can find the noun you want:
 | `covers_handler.go` · `avatar_handlers.go` · `sticker_handlers.go` | The three image kinds, all under `<DataDir>/MediaCover`. |
 | `taxonomy_handlers.go` | Tags and genres, and the starter vocabulary seeded per account. |
 | `seed_stickers.go` · `assets/stickers/` | The five starter seals, embedded as SVG and copied into each account's own cover store — plus the one-shot backfill that hands them to accounts older than the feature. |
-| `backup_handlers.go` · `backup_recovery.go` | Archive create, download and in-process restore; the per-instance recovery key. |
+| `backup_handlers.go` · `backup_recovery.go` · `safety_copy.go` | Archive create, download and in-process restore; the per-instance recovery key; the safety copy a restore or a reset takes first, and its one download. |
 | `jobs_handlers.go` · `jobs_kinds.go` · `jobkinds.go` · `logs_handlers.go` | The jobs API — start, list, watch, stop, rerun, export — and the kinds a person may start with the params each accepts; which kind a request is when it looks outward, by route; and the admin's system log. |
 | `admin_handlers.go` · `maintenance_handlers.go` · `update_handlers.go` · `update_progress.go` | User management, FTS rebuild and factory reset, and the self-updater — which writes down which step it reached as it goes, because the apply outlasts the reply and the page cannot otherwise see what happened. |
 | `pairing_handlers.go` · `capabilities_handler.go` · `share_handlers.go` | Phone pairing by QR, the client version handshake, and one-shot share-image downloads. |

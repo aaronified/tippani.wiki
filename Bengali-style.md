@@ -1020,8 +1020,9 @@ Sentences, not terms: the lines the re-verify dialog, the backup and the restore
 prompts say now that their work runs on the server's queue. Each is drafted to this sheet
 and marked `# ?? draft for the owner (3.1.0 jobs callers)` at its key, with what to check;
 `grep -n 'jobs callers' internal/i18n/bn.txt` lists them. Where a sibling already said the
-same fact, the draft reuses its words — *হাতেরটুকু সেরে থামবে* and *শুরুই হবে না* are the
-Stop all confirm's, *মাঝপথে থেমেছে* is the interrupted state's chip.
+same fact, the draft reuses its words — *শুরুই হবে না* is the Stop all confirm's, *মাঝপথে
+থেমেছে* is the interrupted state's chip. (The confirm's *হাতেরটুকু সেরে থামবে* went when Stop
+became instant; its row is in the table below this one.)
 
 | Key | English | Bengali |
 | --- | --- | --- |
@@ -1030,7 +1031,6 @@ Stop all confirm's, *মাঝপথে থেমেছে* is the interrupted s
 | `reverify.kept.running` | Still running · Settings → Jobs | এখনও চলছে · সেটিংস → কাজ-এ |
 | `reverify.kept.review` | Findings kept · Settings → Jobs | যা পাওয়া গেছে, রাখা আছে · সেটিংস → কাজ-এ |
 | `reverify.stop.confirm.title` | Stop the check? | মিলিয়ে দেখা থামাবেন? |
-| `reverify.stop.confirm.body` | It stops after the item in hand, and is kept in Settings → Jobs with its log. | হাতেরটুকু সেরে থামবে, আর তার লগ নিয়ে সেটিংস → কাজ-এ থেকে যাবে। |
 | `reverify.stop.confirm.body.waiting` | It is stopped before it starts, and kept in Settings → Jobs with its log. | শুরুই হবে না, আর তার লগ নিয়ে সেটিংস → কাজ-এ থেকে যাবে। |
 | `reverify.stop.confirm.verb` | Stop it | থামান |
 | `settings.backup.toast.stopped` | backup stopped | ব্যাকআপ থামানো হল |
@@ -1042,6 +1042,26 @@ Stop all confirm's, *মাঝপথে থেমেছে* is the interrupted s
 | `account.reset.queue.waiting.one` | One job is waiting; a reset deletes it with everything else. | অপেক্ষার তালিকায় একটা কাজ আছে — বাকি সবকিছুর সঙ্গে সেটাও মুছে যাবে। |
 | `account.reset.queue.waiting.other` | {n} jobs are waiting; a reset deletes them with everything else. | অপেক্ষার তালিকায় {n}টা কাজ আছে — বাকি সবকিছুর সঙ্গে সেগুলোও মুছে যাবে। |
 
+#### Stop is at once (3.1.0)
+
+The owner made Stop a kill switch — "No dillydallying after it has been pressed", and "it
+still shall not break anything" — so a job stops the moment Stop is pressed and the item in
+hand is left exactly as it was, where before it finished that item first. Every sentence
+that promised "after the item in hand" says so now. Marked `# ?? draft for the owner (3.1.0)`
+at its key; `grep -n 'owner (3.1.0):' internal/i18n/bn.txt` lists them. *সঙ্গে সঙ্গে* is "at
+once" as it is said aloud; *যেমন ছিল তেমনই থাকবে* ("stays as it was") is "left untouched"
+without a form-Bengali word for untouched; *হাতেরটুকু* keeps the jobs pass's word for the item
+in hand. A single Stop's toast went with it: the row says *থামছে…* at the press, and a toast at
+the server's answer could not know whether the job would end stopped or, its last item already
+written, succeeded.
+
+| Key | English | Bengali |
+| --- | --- | --- |
+| `settings.jobs.current.stop-all.confirm.running` | The running job stops at once, and the item it has in hand is left untouched. | যেটা চলছে, সেটা সঙ্গে সঙ্গে থামবে, আর হাতেরটুকু যেমন ছিল তেমনই থাকবে। |
+| `settings.jobs.current.stopping` | Stopping… | থামছে… |
+| `reverify.stop.confirm.body` | It stops at once and leaves the item in hand untouched, and it is kept in Settings → Jobs with its log. | সঙ্গে সঙ্গে থামবে, হাতেরটুকু যেমন ছিল তেমনই থাকবে, আর তার লগ নিয়ে সেটিংস → কাজ-এ থেকে যাবে। |
+| `reverify.stop.stopping` | Stopping… | থামছে… |
+
 #### Added when the halves were merged
 
 A job's name the server records and Settings › Jobs had no words for until the backend and
@@ -1052,6 +1072,80 @@ as every other kind's is (কভার আনা, not কভার আনুন)
 | Key | English | Bengali |
 | --- | --- | --- |
 | `settings.jobs.kind.backup-safety` | Safety backup | ব্যাকআপ ডাউনলোড |
+
+#### When an import and its approval became jobs
+
+An import and the approval of what it staged are jobs on the server's queue from 3.1.0, so
+the Import and Pending import screens say where a file stands and Settings → Jobs names
+the approval and counts what each did. Marked `# ?? draft for the owner (3.1.0 imports)` at
+its key; `grep -n '3.1.0 imports' internal/i18n/bn.txt` lists them. Each reuses a sibling's
+words where one already said the same fact: the staged count is the import row's own
+(*উদ্ধৃতি বাকি*), the added count the approval flash's (*যোগ হয়েছে*), the approval's name the
+staging screen's verb as a noun phrase (*মেনে নেওয়া*), and the line beside its Stop the
+re-verify dialog's (*চলতে থাকবে — সেটিংস → কাজ-এ পাবেন*).
+
+| Key | English | Bengali |
+| --- | --- | --- |
+| `settings.jobs.kind.import-approve` | Approve imported quotes | ইমপোর্টের উদ্ধৃতি মেনে নেওয়া |
+| `settings.jobs.count.staged` | {n} quote staged / {n} quotes staged | {n}টা উদ্ধৃতি বাকি |
+| `settings.jobs.count.added` | {n} added | {n}টা যোগ হয়েছে |
+| `import.row.unsent` | not sent yet | এখনও পাঠানো হয়নি |
+| `import.row.halted` | {state} — Settings → Jobs can run it again | {state} — সেটিংস → কাজ-এ আবার চালানো যায় |
+| `import.row.lost` | {state} — the server no longer has this file; drop it again | {state} — ফাইলটা সার্ভারে আর নেই; আবার দিন |
+| `import.queued.note` | A file already sent carries on in Settings → Jobs if you leave this screen; one not sent yet does not. | যে ফাইল পাঠানো হয়ে গেছে, এই পর্দা ছেড়ে গেলেও সেটা সেটিংস → কাজ-এ চলতে থাকবে; যেটা এখনও পাঠানো হয়নি, সেটা নয়। |
+| `staging.approving.progress` | Approving — {done} of {total} | মেনে নেওয়া চলছে — {total}-এর মধ্যে {done} |
+| `staging.approving.away` | Leave this screen and it carries on — Settings → Jobs has it. | এই পর্দা ছেড়ে গেলেও এটা চলতে থাকবে — সেটিংস → কাজ-এ পাবেন। |
+
+#### The common jobs (Settings → Jobs → Common jobs)
+
+The four jobs a reader runs again and again, each on a row of its own with Run, Run again
+and Stop in place (and, for the covers pass, Missing only). Each line is drafted to this
+sheet and marked `# ?? draft for the owner (3.1.0 common jobs)` at its key, with what to
+check; `grep -n '3.1.0 common jobs' internal/i18n/bn.txt` lists them. A row's name is a
+noun phrase, as every job's is, because the two library-wide rows also name their job in
+Current jobs and Past jobs. A press's name puts the row's name after a colon, as the Stop
+buttons do (*থামান: {title}*), so the hole stays bare (§5.4).
+
+| Key | English | Bengali |
+| --- | --- | --- |
+| `settings.jobs.common.title` | Common jobs | নিয়মিত কাজ |
+| `settings.jobs.common.fill-all.label` | Fill gaps in every work | সব উৎসের শূন্যস্থান পূরণ |
+| `settings.jobs.common.fill-all.prose` | Looks up what every book and film is missing, and fills only the empty fields. | প্রতিটা বই আর সিনেমার যা নেই, খুঁজে দেখে শুধু ফাঁকা ঘরগুলো ভরায়। |
+| `settings.jobs.common.people-missing.label` | Fetch missing people | মানুষের না-থাকা তথ্য আনা |
+| `settings.jobs.common.people-missing.prose` | A portrait and reference links for everyone still missing either. | যাঁদের মুখের ছবি বা তথ্যসূত্রের লিংক নেই, তাঁদের সবার জন্য আনে। |
+| `settings.jobs.common.covers.label` | Fetch covers and details | কভার আর তথ্য আনা |
+| `settings.jobs.common.covers.prose` | Covers, posters and the details your works are missing, across the library. | পুরো সংগ্রহের কভার, পোস্টার আর উৎসগুলোর যা তথ্য নেই। |
+| `settings.jobs.common.backup.label` | Back up now | এখনই ব্যাকআপ নেওয়া |
+| `settings.jobs.common.backup.prose` | Seals the library into the one archive the server keeps. | পুরো সংগ্রহ এনক্রিপ্ট করে সার্ভারের একমাত্র আর্কাইভে রাখে। |
+| `settings.jobs.common.run.label` | Run | চালান |
+| `settings.jobs.common.again.label` | Run again | আবার চালান |
+| `settings.jobs.common.missing-only.label` | Missing only | শুধু যা নেই |
+| `settings.jobs.common.missing-only.tip` | Only the covers and posters that are missing; one already stored is kept | শুধু যে কভার আর পোস্টার নেই; একটা থাকলে সেটাই থাকবে |
+| `settings.jobs.common.run.aria` | Run {title} | চালান: {title} |
+| `settings.jobs.common.again.aria` | Run again: {title} | আবার চালান: {title} |
+| `settings.jobs.common.missing-only.aria` | {title}: missing only | শুধু যা নেই: {title} |
+| `settings.jobs.common.stop.aria` | Stop {title} | থামান: {title} |
+| `settings.jobs.common.last.label` | Last run | শেষবার |
+| `settings.jobs.common.last.aria` | Last run of {title}: {state}, {when} | শেষবার: {title} — {state}, {when} |
+| `settings.jobs.common.never` | Not run in the last 30 days | গত 30 দিনে চালানো হয়নি |
+| `settings.jobs.common.empty` | Nothing can be run from here on this server. | এই সার্ভারে এখান থেকে কিছুই চালানো যায় না। |
+
+#### When the safety copy became a job (3.1.0 backups)
+
+The copy a restore or a factory reset takes first waits its turn on the server's queue from
+3.1.0, so its step says where the copy stands and offers a Stop. Marked `# ?? draft for the
+owner (3.1.0 backups)` at its key; `grep -n '3.1.0 backups' internal/i18n/bn.txt` lists them.
+Each reuses a sibling's words: the step's own *সিল করা* and *কপি তৈরি* (`settings.safety.why.prose`,
+`settings.safety.busy`), Current jobs' Stop frame (*থামান: {title}*), and the state chip's
+*থামানো হয়েছে*. While the job waits, the step shows Current jobs' own waiting line
+(*অপেক্ষার তালিকায় — এরপরেই*), and its Stop button and *থামছে…* are Current jobs' keys, so
+nothing new is drafted for them.
+
+| Key | English | Bengali |
+| --- | --- | --- |
+| `settings.safety.wait.prose` | The copy is sealed on the server as a job, and downloads here when it is ready. Keep this open until then. | কপিটা সার্ভারে একটা কাজ হিসেবে সিল করা হয়, তৈরি হলে এখানেই ডাউনলোড হবে। ততক্ষণ এটা খোলা রাখুন। |
+| `settings.safety.stop.aria` | Stop the copy | থামান: কপি তৈরি |
+| `settings.safety.stopped` | Stopped: no copy was made, and nothing of it is left on the server. Take it again when you are ready. | থামানো হয়েছে: কোনো কপি তৈরি হয়নি, সার্ভারে তার কিছুই থেকে যায়নি। যখন চান আবার নিন। |
 
 ---
 

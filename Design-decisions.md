@@ -12412,7 +12412,7 @@ My asks of 28 September, as the build was being merged, and my answers to the tw
 
 ### Four common jobs keep a place of their own
 
-**Decided.** Settings › Jobs has a Common jobs card after Current jobs, listing Fill gaps in every work, Fetch missing people, Fetch covers and details and Back up now in that order, the ones a reader runs most first. A reader gets the first two. The covers pass and the backup are an admin's, as their routes always were, and a row whose press could only be refused is left out rather than drawn disabled. Every row is always there. It says what the job does and how its last run ended, with its state, when and what it did, and that line opens the job's log in place. It offers Run, or Run again once the job has run in the thirty days Past jobs holds (a row with none says it has not run in them), and while the row's job runs or waits, the row says so and offers Stop instead. Run is `POST /jobs` with the row's params, so it is the same job any other screen starts, queued, stopped and kept like the rest; `GET /jobs/common` answers the rows this viewer may run, each with its last job and its current one. Two rows send params no other screen sends. A fill of `{all: true}` and a people fetch of `{missing: true}` are counted at the press, for the waiting row's total, and read what they walk only when they start: every book and then every film, show and game, or every record that lacks a provider's link or a stored portrait. Each logs how many it found. A fill of every work is not split at 2,000, since it is that job by name. What a record lacks is one function, `personLacks`, and the People console's pills and its Fetch missing read the same answer off `GET /people/records`. The covers row offers Run and Missing only. Its last run is the viewer's newest covers pass of either kind, wherever it was started (F14), and the backup row's is the server's newest backup, whoever made it. Back up now asks for the password first, in the Server card's own prompt.
+**Decided.** Settings › Jobs has a Common jobs card after Current jobs, listing Fill gaps in every work, Fetch missing people, Fetch covers and details and Back up now in that order, the ones a reader runs most first. A reader gets the first two. The covers pass and the backup are an admin's, as their routes always were, and a row whose press could only be refused is left out rather than drawn disabled. Every row is always there. It says what the job does and how its last run ended, with its state, when and what it did, and that line opens the job's log in place. It offers Run, or Run again once the job has run in the thirty days Past jobs holds (a row with none says it has not run in them), and while the row's job runs or waits, the row says so and offers Stop instead. Run is `POST /jobs` with the row's params, so it is the same job any other screen starts, queued, stopped and kept like the rest; `GET /jobs/common` answers the rows this viewer may run, each with its last job and its current one. Two rows send params no other screen sends. A fill of `{all: true}` and a people fetch of `{missing: true}` are counted at the press, for the waiting row's total, and read what they walk only when they start: every book and then every film, show and game, or every record that lacks a provider's link or a stored portrait. Each logs how many it found. A fill of every work is not split at 2,000, since it is that job by name. What a record lacks is one function, `personLacks`, and the People console's pills and its Fetch missing read the same answer off `GET /people/records`. The covers row offers Run and Missing only. Its last run is the viewer's newest covers pass of either kind, wherever it was started (F14), and the backup row's is the server's newest backup, whoever made it. Back up now asks for the password first, in the Server card's own prompt. Each library row also says what it could still fill in, counted in the browser from the rows Metadata draws (`libraryGaps.js`). The fill counts the works it can find at a supplier (a work pinned by id, or a game with no id once IGDB can be asked, since the fill looks a game up there by its exact title) that have a field it writes still empty, and after that count, the works with such a gap it cannot find: "· 41 works need a source first". The people fetch counts what the People console's Fetch missing counts. The covers pass counts the books with no cover and the films with no poster whose supplier's record, kept from when they were added, names a TMDB poster (`poster_on_record`), because that is the only poster the pass fetches; a game from IGDB and a show from TheTVDB name none. When a count reaches none, the people row says "Nothing missing", and the fill and covers rows say "Nothing it can fill" and "Nothing it can fetch", because Metadata still flags works neither job can close. Those are a work with no source, which is Look up's job, and a low-res cover, which the covers pass's full Run replaces but its Missing only run, the one this count follows, does not. A first version said "Nothing missing" there, beside a Metadata badge of 41.
 
 **Why.** My ask, *"add a list of common jobs, that can be restarted from there itself, and as such will have a persistent place"*. Before it each of the four lived on a screen of its own: the Server card, the Metadata page's header, a selection's bar and the People console. "When did I last do that, and did it work?" had no answer short of scrolling Past jobs, whose Run again offers only what the last thirty days kept. A job can wait its turn behind an hour's cover fetch, and a list taken at the press would leave out a work added meanwhile and ask again about a record that the People console's own Fetch completed meanwhile. With no list in the params, the same press twice is one job to the duplicate check, and Run again walks the library as it is by then.
 
@@ -19865,3 +19865,85 @@ an equal negative margin, so a section name that wraps taller than the chevron d
 row downward instead of reaching 6px past the inset. The inset journey had measured a bordered
 row's whole box as painted, which is why it passed over the slider card; a border now counts
 only the edge it draws, and the journey checks the right edge where nothing scrolls sideways.
+
+**Every supplier on the Sources list can be tested, which reverses "only the suppliers a reader
+can configure".** The owner, looking at eight rows with no Test beside them: "why can i not
+test all the metadata sources?" The reason recorded above was that the picture rungs are
+scrapes and a synthetic question on a press earns a rate limit. That holds for a timer and not
+for a button: a press is one person asking one question, which is what every lookup already
+is. So each row's Test asks its supplier with a famous subject through the same call the app
+makes (Dune by its Ace paperback's ISBN and ASIN, Metropolis by its IMDb id, Fritz Lang for
+Wikimedia's portrait rung, Harry Potter on Fandom's Harry Potter wiki), and records the answer
+where every lookup records it. Two consents still decide what is asked. Google's image results
+are asked only once the instance has said yes to reading them, so that row's Test is disabled
+until then and its tip names the switch. Amazon's product page is read only with the cookie
+that consents to it; without one the Test asks the keyless cover address, which is what the app
+uses. The screen's own copy of the testable list went with the change, and
+`test/rules/testable-sources.test.js` now holds the server's list to every row instead.
+
+**A Test that found nothing asks whether the host answered, and Test all asks everyone at
+once.** A rating ran Test all on a server that could reach nothing, and Amazon, Letterboxd,
+Wikimedia and Fandom each said "answered · found nothing" while IMDb beside them said it did
+not answer. Those rungs, and Google's image results, return "nothing" for a refused
+connection on purpose: each is one guess among several and must not fail the lookup it is part
+of. So a Test that finds nothing on one of those five now sends one HEAD to the same host,
+through the same client and the same offline switch (`metadata.Reachable`), and a transport
+error or a 5xx ("letterboxd.com: status 503") is what the row reports. It is asked only after the real question, never
+instead of it, so the rule that a Test asks the way a lookup asks still holds. The same pass
+found Test all asking twelve suppliers one after another inside one request, under the
+server's 60-second write timeout with ten seconds allowed per call. They are now asked
+together, with a 30-second deadline for the press, and a supplier still quiet at it reads "no
+answer within 30s". One book search answers for both Google Books and Open Library, as it does
+in a lookup, where Test all had run it twice. And each book row now carries its own supplier's
+failure: a search that finds nothing because Google failed returned Google's error alone, which
+was recorded against Open Library too.
+
+**A game's fill and re-verify ask IGDB, and a game with no id is resolved by an exact IGDB
+title.** The owner, over a fill that said «The Witcher 3: Wild Hunt» had "no pinned identity
+(TMDB/TheTVDB id)": "This is a game. Why should there be a pinned identity in TMDB and TVDB?
+This is supposed to be searched in IGDB and resolved there." The re-verify path, which the fill
+also runs, read a film's two ids and never a game's `igdb_id`, so every game ended unpinned,
+one added from IGDB included. It now reads the id and asks IGDB for the record by it. A game
+with no id is the one departure from "never re-guess by name": IGDB's search is asked, and the
+id is taken only when exactly one game there has the same title, compared with case,
+punctuation and spacing folded and the subtitle kept (so the base game is not its Game of the
+Year edition), and the same year when both have one. Several of that name, none, or one another
+of the reader's works already carries is said in words and left to Look up. The id is offered
+back as an `igdb_id` diff like any other field, so a fill writes it and the next run asks by id.
+A film with no id is still never guessed: a film title is shared far more often than a game's,
+and the reader has TMDB and TheTVDB's Look up for it.
+
+**Every number on the phone's Metadata index is the number behind it, and the pills that
+made that true.** The owner, 30 September: "The works > no source shows 3 on the index card,
+but inside it shows 0." A sweep over every pill found the same fault four ways, and each fix
+departs from how the index was drawn. The People pill that counted people with "no portrait
+or link" was a union no People filter draws, so it opened on everybody; it is now one pill per
+filter the console has (`no links`, `no photo`, `in no work`, `no quotes`), each opening on its
+own. A gap films, shows and games share was counted over all three and opened on films alone;
+it now opens on every type when more than one has it. "Characters who may be the same
+character" opened on a list that drew no pairs, so the Characters console now draws the People
+console's duplicate card (one component, posting to `/characters/merge`). "No actor" opened on
+Characters, where nothing said how many lines had none; the speaker remap now says it at its
+head. A rating then found two faults in that pass, and both are fixed. The dock's "Everything
+that needs work" sheet printed People's and Characters' "no quotes" as two identical rows, so
+its rows now sit under their section's name as the index's pills sit under their door. And a
+pill's filter outlived its console, so a section's own door opened on the last pill's filter;
+every door, Works' included, and every index verb that walks in through one ("Scan for
+duplicate works", "Fetch missing") now opens where a fresh visit does: Works on every type's
+flagged works, People and Characters on everyone.
+
+**One card, "All sources", which brings Metadata › Sources back to the pack's one card.** The
+pack draws a single group, "Who the app can ask" (`metadata.dc.html:846`), and each supplier's
+row there carries its own "Add …'s key" beside "Test …" (`metadata.dc.html:819`). The app had
+moved the credentials onto a card of their own, "Keys and credentials", on the owner's earlier
+ruling ("split the API keys into their own subsection with cards"), which left the row saying
+TMDB needs a key a scroll away from the field that takes it. The owner, 30 September: "who the
+app can ask, and keys and credentials can be merged into one card (full width in desktop). Just
+add the edit buttons in the 'who the app can ask' card. The combined card can be renamed to
+'all sources'." So each row that takes a key, a pin, a cookie or a switch carries a Set up door
+that opens exactly those fields under the row, and a supplier that takes nothing draws no door.
+Three things still depart from the pack, each on the owner's word: the title is "All sources";
+the card spans both columns on a desk; and the pack's "records supplied" aside is gone ("has no
+need to be there"), with "Test all" on the card head's row. A key that fails to save says so
+under the row whose setup failed, not at the foot of the card; a rating found it printing a
+phone's screen away from the Save.

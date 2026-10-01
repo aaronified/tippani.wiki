@@ -2,7 +2,7 @@
 
 Every design decision I have made in this project, with the reasoning that produced it,
 the alternative I turned down, and — where it applies — the part I got wrong and what
-changed my mind. Eight hundred and ninety-six entries, grouped by what they are about
+changed my mind. Eight hundred and ninety-seven entries, grouped by what they are about
 rather than by when they happened. An entry is a `###` heading in the eighteen numbered
 sections or a `##` heading after them; a heading inside an entry is part of it, and the
 three headings in §18 that hold tables rather than a decision are not entries.
@@ -3161,7 +3161,23 @@ Why 365 and not more: one year is the longest retention interval Cepeda, Vul, Ro
 
 **Approved.** Mine, and I approved fixing `json()` for the whole app rather than the quiz alone — it unsticks in-flight flags everywhere.
 
+**Superseded** by the entry below: a grade is no longer lost when its save fails, and there is no inline error to show.
+
 <sub>1.0.0 — `CHANGELOG.md`</sub>
+
+### A grade is kept on the device and sent until the server takes it
+
+**Decided.** Every quiz answer, Daily and Practice, is written to this browser's storage the moment it is given (`answerQueue.js`, keyed per reader), and the card moves on at once with nothing on screen about sending. One sender posts the kept answers in the order given and drops each only when the server has answered: a 2xx takes it; a 4xx other than 401, 403, 408 and 429 drops it (sending again would be refused again); a 401 or 403 (signed out, or the password an admin chose still standing) keeps it and waits with no clock for the next start of the app, return online, return to the tab or new answer; and anything else, a network failure included, waits 2 s, doubling to a minute, and tries again, as do those same events. The app sends nothing while an admin-chosen password stands, and sends at once when the reader has chosen their own. Each answer carries an id the browser made and how long ago it was given. The server keeps the id in the recall log (migration 0080) and answers an id it already holds with the state as it stands, writing nothing; it files the answer at `now − ago`, on that day's tally and streak, and an answer older than the card's last review is logged but moves no schedule. The Daily card leaves out of its deck the card of any answer the deck was drawn without: one still kept, or one this page sent after the deck was asked for (the app asks for the deck and sends kept answers as it starts, and either reply can land first). Such an answer counts in today's tally and the streak, if it was given today, and moves its card in "where you stand"; a card the deck no longer holds was answered on the server's side and is in its counts already, so nothing is counted twice. After the oldest kept answer has waited a minute, one line under the card says how many are waiting. A typed blank waits at most three seconds for its mark, because the server grades it; past that the card says "kept, to be marked" and Next works, and a mark that arrives while the reader is still on the card replaces it.
+
+**Why.** The owner, 1 October: "this saving thing is often a long thing … If i click next at this point, it progresses without saving and then after the quiz is over it again comes back on page refresh", and, of a round where four of five answers reached the server, "Now on page refresh, that will come back." The entry above made Next always work and accepted losing the grade as "a small cost"; the owner's report is what that cost looks like, a card asked twice and a score short. The owner asked for "the whole quiz [to] be recorded before syncing … That way the sync will not even be visible to users … make sure that the sync keeps on retrying."
+
+**Instead of.** A server job, the owner's first idea ("Can this be a job"): the answer that goes missing never reaches the server, so nothing the server runs can recover it, and the jobs queue is for work that outlives a press, not for one row. A timestamp in place of the age: the browser's clock may be wrong, and the age needs only the clock to run at the right speed. Holding a Practice repeat to the same-day echo the Daily mode already had: Practice answers the same card several times a day by design, so only an id can tell a repeat from a resend.
+
+**Got wrong on the way.** The first sender fell back to its in-memory copy whenever storage had no key, so after another tab sent the last answer and removed the key, this tab brought the sent answers back. The dom test found it by leaking one test's answer into the next. Memory is now used only when storage throws. A rating then found three more, all fixed. The deck was filtered by the answers still kept when it arrived, so a deck asked for before a send and answered after it dealt the answered card again; it is filtered by what this page sent too. A typed blank waited on the send itself, up to its twenty-second timeout on a congested network, which held the reader exactly where the owner said it must not. And the password gate's 403 was taken for a refusal of the answer, so a reader whose password an admin had reset lost every kept answer the moment the app opened.
+
+**Approved.** The owner agreed the design on 1 October ("i agree with your suggestion").
+
+<sub>Unreleased — `web/frontend/src/answerQueue.js` · `internal/httpapi/review_handlers.go` · `internal/store/migrations/0080_recall_client_id.sql`</sub>
 
 ### Practice state persists per user, not per browser
 
@@ -19947,3 +19963,31 @@ the card spans both columns on a desk; and the pack's "records supplied" aside i
 need to be there"), with "Test all" on the card head's row. A key that fails to save says so
 under the row whose setup failed, not at the foot of the card; a rating found it printing a
 phone's screen away from the Save.
+
+**Home's screen tile counts films, shows and games apart.** It printed the screen shelf's
+total over "films", whatever the shelf held. The owner: "the total section in the homepage
+lists games and shows as films as well. That card show all three (without changing the card
+size)." The big figure stays the total; beside it, on its line, each kind the shelf holds is
+a count wearing that medium's glyph (`Tally`, the noun in the glyph's name), the glyph the
+person and character pages already badge a work's medium with (`GLYPH_NAME` through
+`NavIcon`), and a kind with none is left out. The caption names what the figure counts, in
+the number it takes: "titles" for a mixed shelf, and the kind's own noun for a shelf of one
+kind, "1 show" as against "12 shows". The figure and its kinds are one row that never wraps; the kinds scroll under
+the edge fade when they do not fit, so the tile is the Library tile's height at any size of
+shelf and any type size. The first build let the row wrap, and a rating measured what that
+cost: it fitted the owner's fourteen titles with 29px to spare at 390, and grew both tiles
+by a line for any shelf with three-digit films and at the larger type sizes. Two more of its
+claims were wrong: the film glyph was the Catalogue's outline reel beside two filled glyphs,
+not the medium glyph the app uses, and a caption written out per kind read "1 shows".
+
+**Categories on a phone: the tag form loses its box and its heading, tags go one to a row,
+stickers three.** The owner, 1 October: "The "+new tag" wording not required, we already
+have the add tag button. The new tag section need not have a card boundary within the card.
+It is okay for tags or stickers though … Tags on mobile: 1 per row. Stickers on mobile: 3
+per row." That reverses the owner's own earlier "two columns for tags, four for stickers on
+the phone": at two to a row the owner's phone broke the verbs under a tag mid-word ("practi /
+se", "edi / t", "delet / e"), and the golden library breaks the same three at 390. The ⋯
+row that goes to the form keeps its name, now "New tag" with no text plus beside the glyph
+that already draws one. The tag columns follow the card's width (13em each) rather than the
+screen's: at 900 Metadata goes two-up, the Tags card is narrower than a phone's, and a
+rating found the same verbs broken there while the grid turned at the app's phone width.

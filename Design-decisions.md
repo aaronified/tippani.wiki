@@ -3244,7 +3244,7 @@ Why 365 and not more: one year is the longest retention interval Cepeda, Vul, Ro
 
 **Why medium moves none of the tier dials.** Every function in `review_tier.go` returns its argument unchanged for medium, and that is the risk argument for landing a new axis of question generation near a release: the axis is inert unless the reader asks for it, so a tier cannot quietly re-rank distractors for everybody as a schedule-wide behaviour change wearing a settings switch. **That is a claim about the tier axis and it was written twice as a claim about the release**, which it is not: the same-author lure cap below applies at every tier including medium, deliberately, and the changelog says so. "Medium adds nothing" is true; "this release changes nothing for a reader who never opens the panel" is not, and the difference is worth one sentence rather than a footnote.
 
-**What each tier gives up.** Easy: two options rather than four, no typed blank, no self-marked card, one-word blanks at any half-life. Hard: no recognition at all — no "which book?", no "which quote?", no multiple-choice blank — and the widest blank a quote allows, whatever its age. Random picks per CARD from a seeded hash, so a refresh does not reshuffle the difficulty of a card the reader is halfway through thinking about, and a mixed library is not all one difficulty.
+**What each tier gives up.** Easy: two options rather than four, no typed blank, no self-marked card, one-word blanks at any half-life. Hard: no recognition at all — no "which book?", no "which quote?", no multiple-choice blank — and the widest blank a quote allows, whatever its age. **Amended in 3.2.0 for long quotes:** a quote too long for a blank gets "which work?" and "which quote?" back on Hard, after its "who?" questions, so a long quote whose "who?" cannot be built is still asked rather than dropped from the round. See *A blank is asked only of a short quote, and the line is the reader's*. Random picks per CARD from a seeded hash, so a refresh does not reshuffle the difficulty of a card the reader is halfway through thinking about, and a mixed library is not all one difficulty.
 
 **And Easy's cost is printed under the control.** Little, Bjork, Bjork & Angello (2012): multiple choice with COMPETITIVE alternatives teaches related, untested material better than cued recall, because you retrieve why each wrong option is wrong. Easy gives that up on purpose. A tier that advertised only its benefit would be selling the reader something.
 
@@ -3504,6 +3504,122 @@ A standalone film fails the other way. Nothing scores highly, the distractors sh
 **Approved.** The reader's, in the form "when an answer is submitted ... the books for the other quotes need to be shown as well. and that should count as seen (affects halflife as per the seen settings)."
 
 <sub>v3.0.0 — `internal/httpapi/review_handlers.go` · `web/frontend/src/review.jsx` · `web/frontend/test/dom/quiz-runner.test.jsx`</sub>
+
+### A blank is asked only of a short quote, and the line is the reader's
+
+**Decided.** Neither blank, typed or chosen, is cut from a quote longer than the reader's
+"Blanks only up to" number, 25 words by default, counted by the same tokeniser whose
+six-word floor already kept the shortest quotes out (`clozeShortEnough`). The number is a
+row in Settings › Review beside the other tuning numbers, bounded 6 to 200 like the rest
+of `clampTuning`: below six no quote could be blanked at all, so the setting could switch
+the blanks off by itself. A longer quote is asked the other questions. On Hard, which gives
+up "which work?" and "which quote?", a long quote gets them back, after Hard's own "who?"
+questions, so a card whose "who?" cannot be built (too few people to choose from) is still
+asked rather than dropped from a scored deck (`tierDirectionsFor`). A reader who keeps
+nothing but the blanks has long quotes no deck can ask, and the daily `remaining` figure
+the API reports leaves them out (`askableAlone`), or it would never reach zero. No screen
+draws that figure (Home counts the deck it was dealt), so this keeps the API honest rather
+than changing anything on screen; the rating pass that found it, and the fix's commit
+body, called it Home's count, which it is not.
+
+**Why.** In a one-liner every word carries the line, and recalling the missing word is
+recalling the quote. In a paragraph it is a guess at one word among sixty, and getting it
+right says little about whether the passage is remembered.
+
+**The blanks stay universal.** They were already asked only of quotes of six words or more
+and in Latin script, and a reader who keeps nothing but blanks has chosen to leave the
+other quotes out of the round, as they already left out the shortest ones. Taking the
+blanks off the universal list was tried first and withdrawn: `review_questions.go` resets a
+set with no universal question to the defaults, so every reader who had chosen blanks only
+would have had that choice overruled on their next load.
+
+**Approved.** The owner, 9 October: "there is no point testing for exact words (cloze, in
+either easy or hard modes) in longer quotes. this is important only for smaller quotes."
+Asked where a short quote ends: "A setting, default 25". Asked what Hard does with a long
+quote once the blank is gone: "Ask which work".
+
+<sub>v3.2.0 — `internal/httpapi/cloze.go` · `internal/httpapi/review_tier.go` · `internal/httpapi/review_tuning.go` · `internal/httpapi/review_handlers.go` · `internal/httpapi/cloze_length_test.go` · `web/frontend/src/quiz.js`</sub>
+
+### After the grade, every option says what it is
+
+**Decided.** Once a card is answered, each of its options, the wrong ones as well as the
+right one, says what it is under its own text. A quote, or a phrase on a blank with
+choices, names the work it came from with its cover, that work's writer or director, its
+year, and the character who says it with their face, or a speech's speaker. A work
+option adds its creator and year under its own title and cover. A person option names
+the work they were drawn from and, for an actor, the character they play there, after an
+"as". The card's own work, with its year and a film's director, is printed under the
+quote on every card that hid it, which is every direction but "which quote?" (whose
+prompt is the attribution) and the flip card (whose reveal is). The card's own characters are drawn there
+with their faces, on every direction, where they were a word in the line; a speech option
+carries the line's own speaker and its date in place of a year. The speaker comes off the
+line, never the work: speeches are pooled by their attribution, so two given on occasions
+of one name ("Inaugural address") share an entry, and the first version named whichever
+speaker that entry was read from under both lines.
+
+**Where there is no "who".** A work option ("which book?") and an author option ("who
+wrote this?") name no character: the option is a work, or the person who wrote a whole
+book, and no one line is theirs to attribute. The card's own line still says who speaks
+it, under the words.
+
+**How.** The server fills these on every option (`optionMeta.reveal`,
+`revealPerson`), and the client draws them only after the grade (`OptionReveal` in
+`review.jsx`), which is the contract `answer` and `source` already had: sent with the
+card, never painted before it is answered. The characters' faces come from the round's
+one picture lookup, which already found the Easy tier's chips and now takes the options'
+characters as more refs for the same two queries (`fillCharacterFaces`). A phrase is not
+the quote it was cut from, so a blank's options carry no item identity and reading them
+does not count as seeing those quotes.
+
+**Not done.** The answer's details are not fetched after the grade by a second request:
+a route that hands out a card's answers while it is in play is a worse thing to own than
+fields the client is trusted not to paint early, the reason `optionMeta` gives for
+`source`.
+
+**Approved.** The owner, 9 October: "when an answer is submitted, all important details
+about the answer should be shown, along with their peers." Asked which details: "Work:
+cover, title, creator, year" and "Who: speaker or character". Asked who the peers are:
+"The other choices".
+
+<sub>v3.2.0 — `internal/httpapi/review_handlers.go` · `internal/httpapi/speaker.go` · `internal/httpapi/answer_reveal_test.go` · `web/frontend/src/review.jsx` · `web/frontend/test/dom/quiz-runner.test.jsx`</sub>
+
+### A quiz round runs in its own screen, and Home's cards open it
+
+**Decided.** The Daily quiz and Practice cards on Home no longer hold the round. Each says
+what is waiting (the Daily card how many cards are due, Practice its score or a round left
+open) and has the press that opens it: Start, then Continue once some of the round has
+been answered, and Start practice, then Continue practice. The round runs in
+`FormModal`'s new `screen` mode, a centred popup on a desk and the whole screen on a phone,
+whose head carries a back key naming Home; the phone's Back closes it too. Themed practice
+uses the same mode, so a round looks the same wherever it was started.
+
+**Why a screen and not the sheet.** The phone's other popups are bottom sheets that stop
+at 94% of the height and drag between anchors. A round is something the reader does for
+several minutes, and a quiz card can be taller than any anchor, so the card would scroll
+inside a box that itself moves. The screen has one scroller, its body, and a head that
+stays put.
+
+**Closing is pausing.** A round closed part-way waits on Home and reopens at the card the
+reader had reached, never at a card already answered: QuizRunner reports every answer it
+keeps by its card's index (`onKept`), a typed one the server has not marked yet included,
+and both Home cards reopen past the furthest. A round closed on its last answer, before
+Finish, is done, and so is a kept Practice round whose last card was answered when the
+page is reloaded. A Practice round with cards left comes back closed, behind Continue
+practice, rather than opening over Home by itself. The first version counted grades
+instead of kept answers, so a typed blank still waiting for its mark did not count and its
+round reopened on the card after it; the rating pass found that and the reload case.
+
+**On a desk the card stops at the window.** Its body scrolls and its head stays, so a tall
+answer never carries the ✕ off the top. **On a phone the back key names where it returns:**
+Home for the Daily quiz and Practice, and for a themed round the screen it was started
+from (Stats, Categories, Library or Catalogue, a work, an anthology).
+
+**Approved.** The owner, 9 October: "the review / quiz should happen in a popup (a
+dedicated screen in phone) so that the user doesnt need to scroll up and down too much."
+The plan (launchers on Home, a centred popup on a desk, a full screen on a phone, Back
+closes it, themed practice the same) was put to the owner the same day.
+
+<sub>v3.2.0 — `web/frontend/src/ui.jsx` · `web/frontend/src/Home.jsx` · `web/frontend/src/review.jsx` · `web/frontend/src/index.css` · `web/frontend/test/dom/daily-quiz-in-its-own-screen.test.jsx` · `web/frontend/test/journeys/a-round-takes-the-phone-screen.journey.mjs`</sub>
 
 ### The built-in TMDB credential is injected at build time, and is a read token
 

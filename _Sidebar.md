@@ -1,21 +1,26 @@
-### Tippani
-
 **[Home](Home)**
 
-**The code**
-- [Developing](Developing)
-- [Design decisions](Design-decisions)
-- [How this was written](How-this-was-written)
-
-**Running it**
+**1. Using Tippani**
+- [Source files and context](Source-Files-And-Context)
+- [Library folders](Library-Folders)
+- [Spaced repetition](Spaced-repetition)
 - [Troubleshooting](Troubleshooting)
 
-**The parts**
-- [Spaced repetition](Spaced-repetition)
+**2. Roadmap**
+- [Roadmap](Roadmap)
+- [Plans index](Plans-Index)
+- [UI glossary](UI-Glossary)
+
+**3. Decisions**
+- [ADR index](ADR-Index)
+- [Design decisions](Design-decisions)
+
+**4. Building on it**
+- [Developing](Developing)
+- [Testing](Testing)
+- [Releasing](Releasing)
+- [How this was written](How-this-was-written)
 - [Bengali style](Bengali-style)
 - [Provider marks](Provider-marks)
 
-**Generated — not wiki pages**
-- [Roadmap ↗](https://aaronified.github.io/tippani/roadmap.html)
-- [UI glossary ↗](https://aaronified.github.io/tippani/ui-glossary.html)
-- [Demo ↗](https://aaronified.github.io/tippani/demo/)
+[Demo ↗](https://aaronified.github.io/tippani/demo/)

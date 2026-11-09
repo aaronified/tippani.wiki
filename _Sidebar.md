@@ -5,6 +5,7 @@
 - [Library folders](Library-Folders)
 - [Spaced repetition](Spaced-repetition)
 - [Troubleshooting](Troubleshooting)
+- [The Android app](Android-App)
 
 **2. Roadmap**
 - [Roadmap](Roadmap)

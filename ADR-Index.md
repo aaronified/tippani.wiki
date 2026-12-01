@@ -1136,5 +1136,6 @@ My asks of 28 September, as the build was being merged, and my answers to the tw
 - [ADR-0935](ADR-0935-The-AI-Census-Is-Retired-For-A-Plain-Disclosure): The AI census is retired for a plain disclosure
 - [ADR-0936](ADR-0936-A-Book-Has-Separate-Shelf-State-For-Its-Audiobook): A book has separate shelf state for its audiobook
 - [ADR-0937](ADR-0937-The-Server-Handles-The-Readers-Audiobookshelf-Itself): The server handles the reader's Audiobookshelf itself
+- [ADR-0938](ADR-0938-Audiobookshelf-Control-Goes-Through-The-Server-Audio-Stays-Direct): Audiobookshelf control goes through the server; audio, downloads and covers stay direct
 
 See also: [Design decisions](Design-decisions) · [Home](Home)

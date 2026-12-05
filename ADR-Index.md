@@ -1143,5 +1143,8 @@ My asks of 28 September, as the build was being merged, and my answers to the tw
 - [ADR-0942](ADR-0942-Tippani-Syncs-KOReader-Progress-And-Delivers-Books-To-KOReader-Devices): Tippani syncs KOReader progress and delivers books to KOReader devices
 - [ADR-0943](ADR-0943-A-Book-Highlight-Keeps-Where-In-The-Audiobook-It-Was-Said): A book highlight keeps where in the audiobook it was said: start and end seconds, chapter, end chapter and the Audiobookshelf item
 - [ADR-0944](ADR-0944-The-Speech-Models-Are-Fetched-And-Removed-From-A-Card-On-The-Web-Page): The speech models are fetched and removed from an admin-only card on the web page
+- [ADR-0945](ADR-0945-The-Web-App-Is-The-iPhone-Client-And-Is-Stripped-To-Eight-Jobs): The web app is the iPhone client and is stripped to eight jobs
+- [ADR-0946](ADR-0946-A-Staged-Quotes-Words-Can-Be-Edited-One-Row-At-A-Time): A staged quote's words can be edited, one row at a time
+- [ADR-0947](ADR-0947-Astryx-Is-Dropped-The-Spike-Was-Not-Worth-What-It-Cost): Astryx is dropped; the spike was not worth what it cost
 
 See also: [Design decisions](Design-decisions) · [Home](Home)

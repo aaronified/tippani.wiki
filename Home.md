@@ -17,6 +17,7 @@ Code lives in the [repository](https://github.com/aaronified/tippani). Report pr
 - [Library folders](Library-Folders): for the administrator: mount the folders your books and films already live in, read-only,
   and let readers scan them
 - [Spaced repetition](Spaced-repetition): how the recall deck decides what to show, and when
+- [Configuration and deployment](Configuration): every setting, updates, single sign-on, Pushover, the widget
 - [Troubleshooting](Troubleshooting): the app logged a `TIP-*` code, what now?
 - [The Android app](Android-App): download it, pair it with your server, and what it does
 

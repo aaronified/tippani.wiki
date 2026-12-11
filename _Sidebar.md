@@ -4,6 +4,7 @@
 - [Source files and context](Source-Files-And-Context)
 - [Library folders](Library-Folders)
 - [Spaced repetition](Spaced-repetition)
+- [Configuration](Configuration)
 - [Troubleshooting](Troubleshooting)
 - [The Android app](Android-App)
 

@@ -1168,5 +1168,6 @@ My asks of 28 September, as the build was being merged, and my answers to the tw
 - [ADR-0967](ADR-0967-A-Books-Series-And-The-Other-Details-A-Grimmory-List-Row-Carries-Are-Put-On-The-Book-On-Every-Sync): A book's series, and the other details a Grimmory list row carries, are put on the book on every sync
 - [ADR-0968](ADR-0968-A-Books-File-Is-Fetched-From-Grimmory-By-The-Phone-With-A-Token-The-Server-Hands-Over-And-Never-Carries): A book's file is fetched from Grimmory by the phone, with a token the server hands over and never carries
 - [ADR-0969](ADR-0969-A-Typeface-Is-A-Family-A-Style-And-A-Weight-And-The-Same-List-Is-The-Servers-And-The-Phones): A typeface is a family, a style and a weight, and the same list is the server's and the phone's
+- [ADR-0970](ADR-0970-What-The-Ebook-Reader-Keeps-Is-Three-Lists-On-The-Server-So-An-Added-Word-Is-The-Same-On-The-Phone-And-The-Web): What the ebook reader keeps is three lists on the server, so a word, a bookmark or a place is the same on the phone and the web
 
 See also: [Design decisions](Design-decisions) · [Home](Home)
